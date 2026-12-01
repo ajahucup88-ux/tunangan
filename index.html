@@ -225,7 +225,11 @@
         #app-shell { height: 100vh; height: 100dvh; }
         #top-header { padding-top: max(1rem, env(safe-area-inset-top)); padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
         #content-scroll-area { padding-bottom: calc(5.75rem + env(safe-area-inset-bottom)); }
-        #bottom-nav { padding-bottom: calc(.625rem + env(safe-area-inset-bottom)); }
+        #bottom-nav {
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
+            padding-bottom: calc(.625rem + env(safe-area-inset-bottom));
+        }
         #toast-container { top: calc(1rem + env(safe-area-inset-top)); }
         #exit-clean-mode { top: calc(1rem + env(safe-area-inset-top)); }
         #card-couple-name { overflow-wrap: anywhere; text-wrap: balance; }
@@ -385,8 +389,8 @@
         #bottom-nav #nav-wish-dot { background: #E6C985; }
         .tab-panel :is(h2, h3) { text-wrap: balance; }
 
-        /* daun & kelopak jatuh di belakang konten supaya teks tetap bersih */
-        #petals { z-index: 5; }
+        /* Daun dan kelopak melintas di atas konten tanpa menghalangi interaksi. */
+        #petals { z-index: 15; }
         body.clean-card-mode #exit-clean-mode { background: #F6F3E8; color: #1B2D21; }
     </style>
 </head>
@@ -543,7 +547,7 @@
         </div>
 
         <!-- Navigasi bawah -->
-        <nav id="bottom-nav" class="absolute bottom-0 left-0 right-0 px-4 py-2.5 z-20" aria-label="Menu utama">
+        <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 py-2.5 z-20" aria-label="Menu utama">
             <div class="grid grid-cols-2 gap-1.5">
                 <button onclick="switchTab('announcement')" id="nav-btn-announcement" class="nav-tab-btn active flex flex-col items-center justify-center py-2 px-1 transition-all text-pastel-sage bg-pastel-sageLight/90 font-medium">
                     <i data-lucide="mail-open" class="w-4 h-4 mb-1"></i><span class="text-[11px]">Kartu</span>

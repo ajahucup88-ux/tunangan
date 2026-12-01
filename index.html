@@ -304,12 +304,12 @@
         .inv-emblem svg { stroke: #657A69; }
         .inv-kicker { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.05rem; color: #657A69; line-height: 1.2; }
         .inv-names { font-family: 'Cormorant Garamond', serif; font-weight: 600; color: #263C2E; line-height: 1; margin: .35rem 0 .1rem; font-size: clamp(2.1rem, 11vw, 2.8rem); overflow-wrap: anywhere; text-wrap: balance; }
-        .inv-date { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.05rem; color: #5C6E57; }
+        .inv-date { font-family: 'Poppins', sans-serif; font-size: 11px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: #5C6E57; }
         .inv-rule { display: flex; align-items: center; justify-content: center; gap: .75rem; margin: .8rem 0 1rem; }
         .inv-rule span { height: 1px; width: 2.75rem; background: linear-gradient(90deg, transparent, #819787); }
         .inv-rule i { color: #5C6E57; fill: rgba(92,110,87,.4); }
         .inv-rule span:last-child { transform: scaleX(-1); }
-        .inv-message { font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: clamp(1.08rem, 4.6vw, 1.25rem); line-height: 1.7; color: #263C2E; text-wrap: pretty; white-space: pre-line; }
+        .inv-message { font-family: 'Poppins', sans-serif; font-weight: 400; font-size: clamp(13px, 3.7vw, 14.5px); line-height: 1.625; color: #263C2E; text-wrap: pretty; white-space: pre-line; }
         .inv-sign { margin-top: 1.5rem; }
         .inv-sign small { display: block; font-size: .72rem; color: #667369; margin-bottom: .2rem; }
         .inv-sign strong { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 1.45rem; color: #263C2E; }
@@ -544,7 +544,7 @@
 
         <!-- Navigasi bawah -->
         <nav id="bottom-nav" class="absolute bottom-0 left-0 right-0 px-4 py-2.5 z-20" aria-label="Menu utama">
-            <div class="grid grid-cols-3 gap-1.5">
+            <div class="grid grid-cols-2 gap-1.5">
                 <button onclick="switchTab('announcement')" id="nav-btn-announcement" class="nav-tab-btn active flex flex-col items-center justify-center py-2 px-1 transition-all text-pastel-sage bg-pastel-sageLight/90 font-medium">
                     <i data-lucide="mail-open" class="w-4 h-4 mb-1"></i><span class="text-[11px]">Kartu</span>
                 </button>
@@ -554,9 +554,6 @@
                         <span id="nav-wish-dot" class="absolute -top-0.5 -right-1 w-2 h-2 rounded-full"></span>
                     </div>
                     <span class="text-[11px]">Doa</span>
-                </button>
-                <button onclick="switchTab('share')" id="nav-btn-share" class="nav-tab-btn flex flex-col items-center justify-center py-2 px-1 transition-all text-pastel-muted">
-                    <i data-lucide="share-2" class="w-4 h-4 mb-1"></i><span class="text-[11px]">Bagikan</span>
                 </button>
             </div>
         </nav>

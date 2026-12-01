@@ -1,6 +1,6 @@
 /* Service worker — Pemberitahuan Pertunangan
    Ubah VERSION setiap kali index.html diperbarui agar cache lama dibersihkan. */
-const VERSION = 'v18';
+const VERSION = 'v20';
 const SHELL = 'shell-' + VERSION;
 const RUNTIME = 'runtime-' + VERSION;
 const SHELL_FILES = ['./', './admin.html', './404.html', './manifest.webmanifest', './admin-manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];

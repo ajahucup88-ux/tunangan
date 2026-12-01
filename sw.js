@@ -1,9 +1,9 @@
 /* Service worker — Pemberitahuan Pertunangan
    Ubah VERSION setiap kali index.html diperbarui agar cache lama dibersihkan. */
-const VERSION = 'v4';
+const VERSION = 'v6';
 const SHELL = 'shell-' + VERSION;
 const RUNTIME = 'runtime-' + VERSION;
-const SHELL_FILES = ['./', './admin.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
+const SHELL_FILES = ['./', './admin.html', './manifest.webmanifest', './admin-manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 const CDN_HOSTS = ['cdn.tailwindcss.com', 'unpkg.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', (e) => {

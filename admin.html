@@ -923,7 +923,7 @@
         }
 
         /* ===== LINK BAGIKAN ===== */
-        // Link tamu mengikuti nama pasangan: https://<domain>/<slug>  (slug dibuat otomatis oleh database)
+        // Link tamu mengikuti nama lengkap pasangan: https://<domain>/<slug>
         // PUBLIC_BASE_URL: isi bila halaman ini dibuka dari tempat lain (mis. admin.html dari komputer),
         // contoh "https://tunangan.em2studio.online/". Kosongkan di index.html: otomatis memakai domain yang sedang dibuka.
         const PUBLIC_BASE_URL = "https://tunangan.em2studio.online/";
@@ -934,6 +934,14 @@
                 return seg ? '/' + seg + '/' : '/';
             }
             return '/';
+        }
+        function slugifyFullNames(fullNames) {
+            return fullNames
+                .normalize('NFD')
+                .replace(/\p{M}/gu, '')
+                .toLowerCase()
+                .replace(/[^\p{L}\p{N}]+/gu, '-')
+                .replace(/^-|-$/g, '');
         }
         function getShareUrl() {
             const slug = appState.slug || '';
@@ -1311,6 +1319,11 @@
                 showToast('Lengkapi semua tulisan sebelum menyimpan.');
                 return;
             }
+            const slug = slugifyFullNames(f);
+            if (!slug) {
+                showToast('Nama lengkap tidak dapat digunakan untuk membuat alamat share link.');
+                return;
+            }
             if (!sb) {
                 showToast('Koneksi database tidak tersedia.');
                 return;
@@ -1344,6 +1357,7 @@
                     .update({
                         short_names: s,
                         full_names: f,
+                        slug,
                         event_date: d,
                         message,
                         photo_path: photoPath
@@ -1359,7 +1373,7 @@
                 appState.eventDate = d;
                 appState.exactMessage = message;
                 appState.photoPath = photoPath || '';
-                appState.slug = data[0].slug || appState.slug;
+                appState.slug = data[0].slug || slug;
                 applyAnnouncementToUI();
                 closeCustomizeModal();
 
@@ -1368,7 +1382,10 @@
                     const { error: removeError } = await sb.storage.from('announcement-photos').remove([oldPhotoPath]);
                     if (removeError) cleanupWarning = ` Foto lama gagal dihapus: ${removeError.message}`;
                 }
-                showToast(`Tersimpan. Link tamu: ${getShareUrl() || ('/' + appState.slug)}${cleanupWarning}`);
+                const slugWarning = appState.slug !== slug
+                    ? ` Database menyimpan alamat berbeda dari nama lengkap: /${appState.slug}.`
+                    : '';
+                showToast(`Tersimpan. Link tamu: ${getShareUrl() || ('/' + appState.slug)}${slugWarning}${cleanupWarning}`);
             } catch (error) {
                 if (savedToDatabase) {
                     showToast(`Data tersimpan, tetapi proses lanjutan gagal: ${error.message || 'terjadi kesalahan.'}`);

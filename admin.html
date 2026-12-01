@@ -445,10 +445,7 @@
                 <button onclick="openCustomizeModal()" title="Sesuaikan Nama Pasangan" class="min-h-[40px] px-3 py-1.5 rounded-full bg-white/90 border border-pastel-gold/30 text-pastel-charcoal text-xs font-medium flex items-center gap-1.5 hover:bg-pastel-goldLight transition shadow-sm active:scale-95">
                     <i data-lucide="edit-3" class="w-3.5 h-3.5 text-pastel-gold"></i><span class="hidden min-[370px]:inline">Sesuaikan</span>
                 </button>
-                <button onclick="openInNewBrowserTab()" title="Buka Kartu di Tab Baru" class="w-10 h-10 flex items-center justify-center rounded-full bg-white/90 border border-pastel-gold/30 text-pastel-sage hover:bg-pastel-sageLight transition shadow-sm active:scale-95">
-                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                </button>
-            </div>
+                </div>
         </header>
 
         <!-- Content -->
@@ -503,10 +500,6 @@
                         <i data-lucide="message-circle-heart" class="w-4 h-4"></i>
                         <span>Buka Detail & Kirim Doa Restu</span>
                         <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
-                    </button>
-                    <button onclick="openInNewBrowserTab()" class="w-full py-3 px-4 rounded-2xl bg-white/80 border border-pastel-gold/30 text-pastel-charcoal text-xs font-medium hover:bg-pastel-goldLight/60 transition flex items-center justify-center gap-2 active:scale-[0.99]">
-                        <i data-lucide="external-link" class="w-3.5 h-3.5 text-pastel-gold"></i>
-                        <span>Buka Kartu Pemberitahuan di Tab Baru</span>
                     </button>
                 </div>
             </section>
@@ -585,10 +578,6 @@
                     <div class="space-y-2.5">
                         <button onclick="toggleCleanMode(true)" class="w-full py-3 px-4 rounded-xl bg-pastel-cream border border-pastel-gold/30 text-pastel-charcoal text-xs font-medium hover:bg-pastel-goldLight/60 transition flex items-center justify-between">
                             <span class="flex items-center gap-2"><i data-lucide="maximize-2" class="w-3.5 h-3.5 text-pastel-gold"></i><span>Mode Kartu Bersih (Siap Screenshot)</span></span>
-                            <i data-lucide="chevron-right" class="w-4 h-4 text-pastel-muted"></i>
-                        </button>
-                        <button onclick="openInNewBrowserTab()" class="w-full py-3 px-4 rounded-xl bg-pastel-cream border border-pastel-gold/30 text-pastel-charcoal text-xs font-medium hover:bg-pastel-goldLight/60 transition flex items-center justify-between">
-                            <span class="flex items-center gap-2"><i data-lucide="external-link" class="w-3.5 h-3.5 text-pastel-sage"></i><span>Buka Kartu di Tab Browser Baru</span></span>
                             <i data-lucide="chevron-right" class="w-4 h-4 text-pastel-muted"></i>
                         </button>
                     </div>
@@ -1036,64 +1025,6 @@
                 showToast("Mode Kartu Bersih aktif. Siap untuk di-screenshot!");
             } else {
                 document.body.classList.remove('clean-card-mode');
-            }
-        }
-
-        function openInNewBrowserTab() {
-            const html = `<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHTML(appState.shortNames)}</title>
-<script src="https://cdn.tailwindcss.com"><\/script>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-  body{font-family:'Poppins',sans-serif;margin:0;color:#263C2E}
-  .script{font-family:'Cormorant Garamond',serif}
-  #bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:radial-gradient(60% 50% at 15% 10%,rgba(255,255,255,.85),transparent 70%),radial-gradient(55% 45% at 90% 85%,rgba(231,237,228,.95),transparent 70%),linear-gradient(160deg,#F5F7F4 0%,#DCE6DD 48%,#CEDFD2 100%)}
-  .bg-branch{position:absolute;pointer-events:none}
-  .gold{background:linear-gradient(120deg,#A98A45,#D4AF62 45%,#A98A45);-webkit-background-clip:text;background-clip:text;color:transparent}
-</style>
-</head>
-<body>
-<div id="bg">${getBgMarkup()}</div>
-<div class="relative z-10 min-h-screen flex items-center justify-center p-4 sm:p-8">
-  <div class="w-full max-w-md bg-white/70 rounded-[2rem] border border-[#D4AF62]/35 shadow-2xl overflow-hidden relative isolate">
-    ${appState.photoPath ? `<img src="${escapeHTML(getAnnouncementPhotoUrl())}" alt="" class="absolute inset-0 z-0 h-full w-full object-cover">` : ''}
-    <div class="absolute inset-0 z-0 bg-white/55 pointer-events-none"></div>
-    <div class="absolute top-0 left-0 right-0 z-20 h-1.5 bg-gradient-to-r from-[#6F8269] via-[#D4AF62] to-[#819787]"></div>
-    <div class="relative z-10 mx-5 mt-6 rounded-t-[11rem] rounded-b-2xl bg-gradient-to-b from-[#ECF2ED]/85 via-[#F5F7F4]/85 to-[#E4ECE6]/85 border border-[#D4AF62]/30 px-5 pt-9 pb-6 text-center">
-      <div class="mx-auto w-[72px] h-[72px] rounded-full bg-white border border-[#D4AF62]/50 flex flex-col items-center justify-center mb-3">
-        <svg viewBox="0 0 56 30" width="36" height="20" fill="none" stroke="#D4AF62" stroke-width="2"><circle cx="20" cy="18" r="10"/><circle cx="36" cy="18" r="10"/><path d="M28 1 L30.5 4.5 L28 8 L25.5 4.5 Z" fill="#D4AF62" stroke="none"/></svg>
-        <span class="script gold text-lg font-semibold leading-none">${escapeHTML(getMonogram(appState.shortNames))}</span>
-      </div>
-      <p class="script italic text-[#667369] text-base">Engagement Announcement</p>
-      <h1 class="script text-[2.6rem] font-semibold leading-none my-1.5">${escapeHTML(appState.shortNames)}</h1>
-      <div class="flex items-center justify-center gap-3 my-2"><span class="h-px w-10 bg-[#D4AF62]/60"></span><span class="text-[#819787] text-xs">♥</span><span class="h-px w-10 bg-[#D4AF62]/60"></span></div>
-      <p class="text-[11px] font-medium tracking-[.18em] uppercase text-[#D4AF62]">${escapeHTML(appState.eventDate)}</p>
-    </div>
-    <div class="relative z-10 px-7 pt-5 pb-2">
-      <p class="whitespace-pre-line text-sm leading-relaxed text-justify">${escapeHTML(appState.exactMessage)}</p>
-    </div>
-    <div class="relative z-10 text-center px-6 pt-4 pb-6">
-      <p class="text-xs text-[#667369] mb-1">Dengan penuh rasa hormat & hangat,</p>
-      <p class="script italic text-xl font-semibold">${escapeHTML(appState.fullNames)}</p>
-      <button onclick="window.close()" class="mt-5 px-5 py-2 rounded-full bg-[#263C2E] text-white text-xs font-medium hover:opacity-90 transition">Tutup Tab Ini</button>
-    </div>
-  </div>
-</div>
-</body>
-</html>`;
-            const blob = new Blob([html], { type: 'text/html' });
-            const url = URL.createObjectURL(blob);
-            const win = window.open(url, '_blank');
-            setTimeout(() => URL.revokeObjectURL(url), 60000);
-            if (!win) {
-                showToast("Pop-up diblokir browser. Mengaktifkan Mode Kartu Bersih...");
-                toggleCleanMode(true);
-            } else {
-                showToast("Kartu pemberitahuan dibuka di tab baru!");
             }
         }
 

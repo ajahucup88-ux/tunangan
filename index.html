@@ -6,6 +6,8 @@
     <meta name="theme-color" content="#F7E4DF">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Pertunangan">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <title>Pemberitahuan Pertunangan - Intimate Engagement</title>
         <meta name="description" content="Pemberitahuan pertunangan dalam lingkup keluarga inti. Mohon doa restunya.">
     <meta property="og:type" content="website">
@@ -443,6 +445,18 @@
                     </div>
                 </div>
 
+                <div id="install-card" class="bg-white/90 rounded-3xl p-5 border border-pastel-gold/25 shadow-sm mb-4">
+                    <div class="flex items-center gap-2.5 mb-3">
+                        <div class="w-8 h-8 rounded-xl bg-pastel-goldLight text-pastel-gold flex items-center justify-center"><i data-lucide="smartphone" class="w-4 h-4"></i></div>
+                        <div>
+                            <h3 class="text-sm font-semibold text-pastel-charcoal">Pasang di HP</h3>
+                            <p class="text-[11px] text-pastel-muted">Simpan sebagai aplikasi di layar utama</p>
+                        </div>
+                    </div>
+                    <button onclick="installApp()" class="w-full py-3 px-4 rounded-xl bg-pastel-sage text-white text-xs font-medium hover:opacity-95 transition flex items-center justify-center gap-1.5 shadow-sm active:scale-95">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Pasang Aplikasi</span>
+                    </button>
+                </div>
             </section>
         </div>
 
@@ -905,6 +919,38 @@
         window.addEventListener('DOMContentLoaded', startApp);
         // Jika DOM sudah siap sebelum listener terpasang
         if (document.readyState !== 'loading') startApp();
+    </script>
+    <script>
+        /* ===== PWA ===== */
+        (function setupPWA() {
+            if (!/^https?:$/.test(location.protocol)) return;
+            const base = getBasePath();
+            const add = (rel, href, extra) => { const l = document.createElement('link'); l.rel = rel; l.href = href; if (extra) l.sizes = extra; document.head.appendChild(l); };
+            add('manifest', base + 'manifest.webmanifest');
+            add('apple-touch-icon', base + 'icons/apple-touch-icon.png');
+            add('icon', base + 'icons/icon-192.png', '192x192');
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => navigator.serviceWorker.register(base + 'sw.js', { scope: base }).catch(() => {}));
+            }
+        })();
+
+        let deferredInstall = null;
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; });
+        window.addEventListener('appinstalled', () => { deferredInstall = null; const c = document.getElementById('install-card'); if (c) c.classList.add('hidden'); showToast('Aplikasi berhasil dipasang!'); });
+        if (isStandalone) { const c = document.getElementById('install-card'); if (c) c.classList.add('hidden'); }
+
+        function installApp() {
+            if (deferredInstall) {
+                deferredInstall.prompt();
+                deferredInstall.userChoice.finally(() => { deferredInstall = null; });
+                return;
+            }
+            const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+            showToast(ios
+                ? "Ketuk ikon Bagikan di Safari, lalu pilih 'Tambah ke Layar Utama'."
+                : "Buka menu browser (titik tiga), lalu pilih 'Instal aplikasi' atau 'Tambahkan ke layar utama'.");
+        }
     </script>
 </body>
 </html>

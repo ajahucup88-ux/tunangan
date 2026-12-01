@@ -6,14 +6,7 @@
     <meta name="theme-color" content="#F7E4DF">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="Pertunangan">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <title>Pemberitahuan Pertunangan - Intimate Engagement</title>
-        <meta name="description" content="Pemberitahuan pertunangan dalam lingkup keluarga inti. Mohon doa restunya.">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="Pemberitahuan Pertunangan">
-    <meta property="og:description" content="Dengan segala kerendahan hati, kami menyampaikan kabar pertunangan kami. Mohon doa restunya.">
-    <meta property="og:locale" content="id_ID">
     <meta name="robots" content="noindex, nofollow">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -445,18 +438,6 @@
                     </div>
                 </div>
 
-                <div id="install-card" class="bg-white/90 rounded-3xl p-5 border border-pastel-gold/25 shadow-sm mb-4">
-                    <div class="flex items-center gap-2.5 mb-3">
-                        <div class="w-8 h-8 rounded-xl bg-pastel-goldLight text-pastel-gold flex items-center justify-center"><i data-lucide="smartphone" class="w-4 h-4"></i></div>
-                        <div>
-                            <h3 class="text-sm font-semibold text-pastel-charcoal">Pasang di HP</h3>
-                            <p class="text-[11px] text-pastel-muted">Simpan sebagai aplikasi di layar utama</p>
-                        </div>
-                    </div>
-                    <button onclick="installApp()" class="w-full py-3 px-4 rounded-xl bg-pastel-sage text-white text-xs font-medium hover:opacity-95 transition flex items-center justify-center gap-1.5 shadow-sm active:scale-95">
-                        <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Pasang Aplikasi</span>
-                    </button>
-                </div>
             </section>
         </div>
 
@@ -601,7 +582,6 @@
             fullNames: "Raka Pratama & Nadia Putri",
             eventDate: "Desember 2026 • Lingkup Keluarga Inti",
             exactMessage: "“Dear all, dengan segala kerendahan hati, kami ingin menyampaikan bahwa PERTUNANGAN kami akan diadakan dalam lingkup yang sangat terbatas. Karena situasi ini, kami memohon pengertiannya jika tidak semua dari kalian bisa kami undang. Harap tetap mendoakan kebahagiaan kami, dan kami berharap bisa bertemu di kesempatan lainnya.”",
-            slug: "",
             wishes: []
         };
 
@@ -643,9 +623,7 @@
             appState.fullNames = data.full_names;
             appState.eventDate = data.event_date;
             appState.exactMessage = data.message;
-            appState.slug = data.slug || '';
             applyAnnouncementToUI();
-            if (typeof routeBySlug === 'function') routeBySlug();
         }
 
         async function loadWishes() {
@@ -702,49 +680,8 @@
             }).join('');
         }
 
-        /* ===== LINK BAGIKAN ===== */
-        // Link tamu mengikuti nama pasangan: https://<domain>/<slug>  (slug dibuat otomatis oleh database)
-        // PUBLIC_BASE_URL: isi bila halaman ini dibuka dari tempat lain (mis. admin.html dari komputer),
-        // contoh "https://tunangan.em2studio.online/". Kosongkan di index.html: otomatis memakai domain yang sedang dibuka.
-        const PUBLIC_BASE_URL = "";
-        const IS_ADMIN_PAGE = false;
-        function getBasePath() {
-            if (location.hostname.endsWith('.github.io')) {
-                const seg = location.pathname.split('/')[1];
-                return seg ? '/' + seg + '/' : '/';
-            }
-            return '/';
-        }
-        function getShareUrl() {
-            const slug = appState.slug || '';
-            if (PUBLIC_BASE_URL) return PUBLIC_BASE_URL.replace(/\/?$/, '/') + slug;
-            if (!IS_ADMIN_PAGE && /^https?:$/.test(location.protocol)) return location.origin + getBasePath() + slug;
-            return "";
-        }
-        function buildShareText() {
-            const url = getShareUrl();
-            return appState.exactMessage + "\n\n— " + appState.fullNames + (url ? "\n\n" + url : "");
-        }
-
-        /* ===== ROUTING BERDASARKAN NAMA (SLUG) ===== */
-        function showNotFound() {
-            document.body.insertAdjacentHTML('beforeend', '<div style="position:fixed;inset:0;z-index:100;background:#FCF8F3;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:Poppins,sans-serif;color:#2E312E"><div><h2 style="font-family:\'Cormorant Garamond\',serif;font-size:1.8rem;font-weight:600;margin:0 0 8px">Halaman tidak ditemukan</h2><p style="font-size:13px;color:#6E736E;margin:0">Tautan ini tidak valid atau sudah berubah. Mohon minta tautan terbaru dari pengundang.</p></div></div>');
-        }
-        function routeBySlug() {
-            if (!appState.slug || !/^https?:$/.test(location.protocol)) return;
-            const base = getBasePath();
-            let rest = location.pathname.startsWith(base) ? location.pathname.slice(base.length) : location.pathname.replace(/^\//, '');
-            try { rest = decodeURIComponent(rest); } catch (e) {}
-            rest = rest.replace(/\/+$/, '').replace(/\.html$/, '');
-            if (rest === '' || rest === 'index') {
-                history.replaceState(null, '', base + appState.slug + location.search + location.hash);
-            } else if (rest !== appState.slug) {
-                showNotFound();
-            }
-        }
-
         function refreshShareText() {
-            document.getElementById('copyable-preview-box').textContent = buildShareText();
+            document.getElementById('copyable-preview-box').textContent = appState.exactMessage + "\n\n— " + appState.fullNames;
             document.getElementById('copyable-preview-box').style.whiteSpace = 'pre-line';
         }
 
@@ -803,7 +740,7 @@
         }
 
         function copyAnnouncementText() {
-            const text = buildShareText();
+            const text = `${appState.exactMessage}\n\n— ${appState.fullNames}`;
             if (navigator.clipboard && window.isSecureContext) {
                 navigator.clipboard.writeText(text)
                     .then(() => showToast("Teks pemberitahuan berhasil disalin!"))
@@ -822,7 +759,7 @@
         }
 
         function shareToWhatsApp() {
-            const text = encodeURIComponent(buildShareText());
+            const text = encodeURIComponent(`${appState.exactMessage}\n\n— ${appState.fullNames}`);
             window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
         }
 
@@ -919,38 +856,6 @@
         window.addEventListener('DOMContentLoaded', startApp);
         // Jika DOM sudah siap sebelum listener terpasang
         if (document.readyState !== 'loading') startApp();
-    </script>
-    <script>
-        /* ===== PWA ===== */
-        (function setupPWA() {
-            if (!/^https?:$/.test(location.protocol)) return;
-            const base = getBasePath();
-            const add = (rel, href, extra) => { const l = document.createElement('link'); l.rel = rel; l.href = href; if (extra) l.sizes = extra; document.head.appendChild(l); };
-            add('manifest', base + 'manifest.webmanifest');
-            add('apple-touch-icon', base + 'icons/apple-touch-icon.png');
-            add('icon', base + 'icons/icon-192.png', '192x192');
-            if ('serviceWorker' in navigator) {
-                window.addEventListener('load', () => navigator.serviceWorker.register(base + 'sw.js', { scope: base }).catch(() => {}));
-            }
-        })();
-
-        let deferredInstall = null;
-        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-        window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; });
-        window.addEventListener('appinstalled', () => { deferredInstall = null; const c = document.getElementById('install-card'); if (c) c.classList.add('hidden'); showToast('Aplikasi berhasil dipasang!'); });
-        if (isStandalone) { const c = document.getElementById('install-card'); if (c) c.classList.add('hidden'); }
-
-        function installApp() {
-            if (deferredInstall) {
-                deferredInstall.prompt();
-                deferredInstall.userChoice.finally(() => { deferredInstall = null; });
-                return;
-            }
-            const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-            showToast(ios
-                ? "Ketuk ikon Bagikan di Safari, lalu pilih 'Tambah ke Layar Utama'."
-                : "Buka menu browser (titik tiga), lalu pilih 'Instal aplikasi' atau 'Tambahkan ke layar utama'.");
-        }
     </script>
 </body>
 </html>

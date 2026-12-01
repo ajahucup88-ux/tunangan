@@ -274,8 +274,8 @@
         /* ===== LOGIN ADMIN: undangan pertunangan ===== */
         #login-overlay, #login-overlay *, #login-overlay *::before, #login-overlay *::after { box-sizing: border-box; }
         #login-overlay .hidden { display: none !important; }
-        #login-overlay { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; align-items: flex-start; justify-content: center; }
-        #login-overlay .lg-stage { position: relative; isolation: isolate; width: 100%; min-height: 100%; display: flex; align-items: center; justify-content: center; padding: max(1.5rem, env(safe-area-inset-top)) 1.25rem max(1.5rem, env(safe-area-inset-bottom)); }
+        #login-overlay { width: 100vw; height: var(--login-vh, 100dvh); overflow: hidden !important; overscroll-behavior: none; align-items: center; justify-content: center; }
+        #login-overlay .lg-stage { position: relative; isolation: isolate; width: 100%; height: var(--login-vh, 100dvh); min-height: 0; display: flex; align-items: center; justify-content: center; padding: max(.75rem, env(safe-area-inset-top)) 1.25rem max(.75rem, env(safe-area-inset-bottom)); }
         #login-overlay .lg-glow {
             position: absolute; inset: 0; z-index: -2;
             background:
@@ -367,7 +367,32 @@
         #login-overlay .lg-error.hidden { display: none; }
         #login-overlay :is(input, button):focus-visible { outline: 2px solid #D4AF62; outline-offset: 3px; border-radius: 999px; }
         #login-overlay .lg-field input:focus-visible { outline: none; }
-        @media (max-height: 700px) { #login-overlay .lg-arch { padding-top: 2.25rem; } #login-overlay .lg-rings { width: 4.25rem; } }
+        @media (max-height: 700px) {
+            #login-overlay .lg-stage { padding: max(.5rem, env(safe-area-inset-top)) .75rem max(.5rem, env(safe-area-inset-bottom)); }
+            #login-overlay .lg-arch { padding: 1.4rem 1.25rem 1.25rem; }
+            #login-overlay .lg-rings { width: 4rem; margin-bottom: .15rem; }
+            #login-overlay .lg-arch > .text-center { margin-bottom: 1rem; }
+            #login-overlay .lg-arch > .text-center p { margin-top: .35rem; line-height: 1.35; }
+            #login-overlay #login-form { margin-top: 0; }
+            #login-overlay #login-form > :not([hidden]) ~ :not([hidden]) { margin-top: .75rem; }
+            #login-overlay .lg-field input { height: 2.65rem; }
+            #login-overlay .lg-submit { min-height: 2.65rem; }
+            #login-overlay .lg-arch > p { margin-top: .75rem; }
+        }
+        @media (max-height: 560px) {
+            #login-overlay .lg-arch { padding: 1rem 1rem .9rem; }
+            #login-overlay .lg-rings { width: 3.25rem; }
+            #login-overlay .lg-arch > .text-center { margin-bottom: .65rem; }
+            #login-overlay .lg-arch > .text-center p { display: none; }
+            #login-overlay #login-form > :not([hidden]) ~ :not([hidden]) { margin-top: .55rem; }
+            #login-overlay .lg-field input { height: 2.45rem; }
+            #login-overlay .lg-submit { min-height: 2.45rem; }
+            #login-overlay .lg-arch > p { display: none; }
+        }
+        @media (max-width: 340px) {
+            #login-overlay .lg-stage { padding-inline: .5rem; }
+            #login-overlay .lg-arch { padding-inline: 1rem; }
+        }
         @media (prefers-reduced-motion: reduce) {
             #login-overlay *, #login-overlay *::before, #login-overlay *::after { animation: none !important; transition: none !important; }
             #login-overlay .lg-dust { display: none; }
@@ -640,6 +665,17 @@
     </div>
 
     <script>
+        function updateLoginViewport() {
+            const height = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+            document.documentElement.style.setProperty('--login-vh', `${Math.round(height)}px`);
+        }
+        updateLoginViewport();
+        window.addEventListener('resize', updateLoginViewport);
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', updateLoginViewport);
+            window.visualViewport.addEventListener('scroll', updateLoginViewport);
+        }
+
         function syncAnimationVisibility() {
             document.body.classList.toggle('animations-paused', document.hidden);
         }

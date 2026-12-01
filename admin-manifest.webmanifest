@@ -1,6 +1,6 @@
 {
   "id": "./admin",
-  "name": "Admin - Pemberitahuan Pertunangan",
+  "name": "Admin",
   "short_name": "Admin Pertunangan",
   "description": "Akses admin untuk mengelola pemberitahuan pertunangan.",
   "lang": "id",

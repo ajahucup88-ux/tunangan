@@ -6,11 +6,15 @@
     <meta name="theme-color" content="#263C2E">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <title>Admin - Pemberitahuan Pertunangan</title>
+    <title>Admin</title>
     <meta name="robots" content="noindex, nofollow">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.tailwindcss.com">
+    <link rel="preconnect" href="https://unpkg.com">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link rel="preconnect" href="https://avdpfpvmjqqjcalpbjrq.supabase.co">
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Playfair+Display:ital,wght@0,500;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -333,6 +337,7 @@
             width: 100%; background: transparent; border: 0; border-bottom: 1px solid #C9D6CB; border-radius: 0;
             padding: 1.45rem 2.5rem .5rem 0; font-size: 15px; color: #263C2E; outline: none; transition: border-color .25s;
         }
+        #login-overlay #login-email { padding-right: .25rem; }
         #login-overlay .lg-field label {
             position: absolute; left: 0; top: 1.05rem; font-size: 14px; color: #667369; pointer-events: none;
             transform-origin: left top; transition: transform .25s cubic-bezier(.16,1,.3,1), color .25s;
@@ -467,9 +472,6 @@
                                 <span id="monogram" class="font-script text-lg font-semibold gold-text leading-none">R & N</span>
                             </div>
 
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 text-pastel-sage text-[10px] font-semibold tracking-[0.18em] uppercase mb-2">
-                                <span class="w-1.5 h-1.5 rounded-full bg-pastel-sage"></span>Pemberitahuan Pertunangan
-                            </span>
                             <p class="font-script italic text-pastel-muted text-base">Engagement Announcement</p>
                             <h2 id="card-couple-name" class="font-script text-[clamp(2rem,11vw,2.75rem)] font-semibold text-pastel-charcoal leading-none my-1.5">Raka & Nadia</h2>
 
@@ -1043,7 +1045,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pemberitahuan Pertunangan - ${escapeHTML(appState.shortNames)}</title>
+<title>${escapeHTML(appState.shortNames)}</title>
 <script src="https://cdn.tailwindcss.com"><\/script>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -1066,7 +1068,6 @@
         <svg viewBox="0 0 56 30" width="36" height="20" fill="none" stroke="#D4AF62" stroke-width="2"><circle cx="20" cy="18" r="10"/><circle cx="36" cy="18" r="10"/><path d="M28 1 L30.5 4.5 L28 8 L25.5 4.5 Z" fill="#D4AF62" stroke="none"/></svg>
         <span class="script gold text-lg font-semibold leading-none">${escapeHTML(getMonogram(appState.shortNames))}</span>
       </div>
-      <span class="inline-block px-3 py-1 rounded-full bg-white/80 text-[#6F8269] text-[10px] font-semibold tracking-[.18em] uppercase mb-2">Pemberitahuan Pertunangan</span>
       <p class="script italic text-[#667369] text-base">Engagement Announcement</p>
       <h1 class="script text-[2.6rem] font-semibold leading-none my-1.5">${escapeHTML(appState.shortNames)}</h1>
       <div class="flex items-center justify-center gap-3 my-2"><span class="h-px w-10 bg-[#D4AF62]/60"></span><span class="text-[#819787] text-xs">♥</span><span class="h-px w-10 bg-[#D4AF62]/60"></span></div>
@@ -1199,10 +1200,7 @@
             appStarted = true;
             renderWishes();
             refreshShareText();
-            lucide.createIcons();
-            loadAnnouncement();
-            loadWishes();
-            subscribeWishes();
+            if (window.lucide) lucide.createIcons();
         }
         window.addEventListener('DOMContentLoaded', startApp);
         // Jika DOM sudah siap sebelum listener terpasang
@@ -1457,7 +1455,9 @@
 
             let session;
             try {
-                const { data, error } = await sb.auth.getSession();
+                const sessionCheck = sb.auth.getSession();
+                const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('Pemeriksaan sesi terlalu lama. Periksa koneksi Anda.')), 6000));
+                const { data, error } = await Promise.race([sessionCheck, timeout]);
                 if (error) throw error;
                 session = data.session;
             } catch (error) {
@@ -1482,13 +1482,12 @@
                 return;
             }
 
-            await loadAnnouncement();
-            await loadWishes();
-            subscribeWishes();
             adminReady = true;
             document.body.classList.remove('admin-auth-pending');
             document.getElementById('login-overlay').classList.add('hidden');
             document.getElementById('logout-btn').classList.remove('hidden');
+            void Promise.all([loadAnnouncement(), loadWishes()]);
+            subscribeWishes();
         }
         function showLogin(message = '') {
             adminReady = false;

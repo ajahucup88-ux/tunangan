@@ -726,52 +726,12 @@
             document.getElementById('announcement-quote-text').textContent = appState.exactMessage;
             document.getElementById('monogram').textContent = getMonogram(appState.fullNames);
             applyAnnouncementPhoto();
-            void prepareWhatsAppSharePhoto();
             refreshShareText();
         }
 
         function getAnnouncementPhotoUrl(path = appState.photoPath) {
             if (!path || !sb) return '';
             return sb.storage.from('announcement-photos').getPublicUrl(path).data.publicUrl;
-        }
-
-        async function createEngagementSharePhoto(sourceBlob) {
-            const imageUrl = URL.createObjectURL(sourceBlob);
-            try {
-                const image = new Image();
-                image.src = imageUrl;
-                await image.decode();
-
-                const scale = Math.min(1, 1800 / Math.max(image.naturalWidth, image.naturalHeight));
-                const canvas = document.createElement('canvas');
-                canvas.width = Math.round(image.naturalWidth * scale);
-                canvas.height = Math.round(image.naturalHeight * scale);
-                const context = canvas.getContext('2d');
-                if (!context) throw new Error('Tidak dapat menyiapkan gambar untuk dibagikan.');
-                context.drawImage(image, 0, 0, canvas.width, canvas.height);
-
-                const bandHeight = Math.max(72, Math.round(canvas.height * 0.17));
-                const gradient = context.createLinearGradient(0, canvas.height - bandHeight, 0, canvas.height);
-                gradient.addColorStop(0, 'rgba(27, 45, 33, 0)');
-                gradient.addColorStop(1, 'rgba(27, 45, 33, 0.82)');
-                context.fillStyle = gradient;
-                context.fillRect(0, canvas.height - bandHeight, canvas.width, bandHeight);
-
-                const fontSize = Math.max(24, Math.min(canvas.width * 0.09, bandHeight * 0.48, 76));
-                context.font = `600 ${fontSize}px Georgia, serif`;
-                context.textAlign = 'center';
-                context.textBaseline = 'middle';
-                context.fillStyle = '#fffdf6';
-                context.shadowColor = 'rgba(0, 0, 0, 0.25)';
-                context.shadowBlur = 4;
-                context.fillText('Engagement', canvas.width / 2, canvas.height - bandHeight / 2, canvas.width * 0.88);
-
-                const stampedBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
-                if (!stampedBlob) throw new Error('Gagal membuat foto berlabel.');
-                return new File([stampedBlob], 'engagement.jpg', { type: 'image/jpeg' });
-            } finally {
-                URL.revokeObjectURL(imageUrl);
-            }
         }
 
         function setWhatsAppShareButton(ready, label = 'Bagikan foto + link') {
@@ -783,14 +743,9 @@
         }
 
         async function prepareWhatsAppSharePhoto() {
-            const photoPath = appState.photoPath;
-            const photoUrl = getAnnouncementPhotoUrl(photoPath);
+            const photoUrl = new URL(getBasePath() + 'engagement-share.jpg', location.origin).href;
             whatsAppSharePhoto = null;
             whatsAppSharePhotoError = null;
-            if (!photoUrl) {
-                setWhatsAppShareButton(true, 'Bagikan link');
-                return;
-            }
             setWhatsAppShareButton(false, 'Menyiapkan foto…');
             if (typeof File === 'undefined') {
                 whatsAppSharePhotoError = 'Browser ini tidak mendukung lampiran file.';
@@ -803,11 +758,8 @@
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const blob = await response.blob();
                 if (!blob.type.startsWith('image/')) throw new Error('Berkas bukan gambar.');
-                const file = await createEngagementSharePhoto(blob);
-                if (appState.photoPath === photoPath) {
-                    whatsAppSharePhoto = file;
-                    setWhatsAppShareButton(true);
-                }
+                whatsAppSharePhoto = new File([blob], 'engagement.jpg', { type: blob.type });
+                setWhatsAppShareButton(true);
             } catch (error) {
                 whatsAppSharePhotoError = error.message || 'terjadi kesalahan.';
                 console.error('Gagal menyiapkan foto untuk dibagikan:', error);
@@ -1056,7 +1008,7 @@
                 return;
             }
 
-            if (appState.photoPath && whatsAppSharePhoto) {
+            if (whatsAppSharePhoto) {
                 const downloadUrl = URL.createObjectURL(whatsAppSharePhoto);
                 const downloadLink = document.createElement('a');
                 downloadLink.href = downloadUrl;
@@ -1064,7 +1016,7 @@
                 downloadLink.click();
                 setTimeout(() => URL.revokeObjectURL(downloadUrl), 60_000);
                 showToast('Foto diunduh. Lampirkan foto tersebut di WhatsApp setelah chat terbuka.');
-            } else if (appState.photoPath) {
+            } else {
                 showToast(`Foto belum siap dibagikan${whatsAppSharePhotoError ? `: ${whatsAppSharePhotoError}` : '.'}`);
                 return;
             }
@@ -1100,6 +1052,7 @@
             appStarted = true;
             renderWishes();
             refreshShareText();
+            void prepareWhatsAppSharePhoto();
             lucide.createIcons();
             loadAnnouncement();
             loadWishes();

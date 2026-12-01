@@ -518,7 +518,7 @@
                         <button onclick="copyAnnouncementText()" class="gold-btn !min-h-[2.9rem] !text-[13px]">
                             <i data-lucide="clipboard-check" class="w-4 h-4"></i><span>Salin teks</span>
                         </button>
-                        <button onclick="shareToWhatsApp()" class="wa-btn">
+                        <button id="whatsapp-share-button" onclick="shareToWhatsApp()" disabled class="wa-btn disabled:opacity-60 disabled:cursor-wait">
                             <i data-lucide="share-2" class="w-4 h-4"></i><span>Bagikan foto + link</span>
                         </button>
                     </div>
@@ -735,12 +735,29 @@
             return sb.storage.from('announcement-photos').getPublicUrl(path).data.publicUrl;
         }
 
+        function setWhatsAppShareButton(ready, label = 'Bagikan foto + link') {
+            const button = document.getElementById('whatsapp-share-button');
+            if (!button) return;
+            button.disabled = !ready;
+            const text = button.querySelector('span');
+            if (text) text.textContent = label;
+        }
+
         async function prepareWhatsAppSharePhoto() {
             const photoPath = appState.photoPath;
             const photoUrl = getAnnouncementPhotoUrl(photoPath);
             whatsAppSharePhoto = null;
             whatsAppSharePhotoError = null;
-            if (!photoUrl || typeof File === 'undefined') return;
+            if (!photoUrl) {
+                setWhatsAppShareButton(true, 'Bagikan link');
+                return;
+            }
+            setWhatsAppShareButton(false, 'Menyiapkan foto…');
+            if (typeof File === 'undefined') {
+                whatsAppSharePhotoError = 'Browser ini tidak mendukung lampiran file.';
+                setWhatsAppShareButton(true);
+                return;
+            }
 
             try {
                 const response = await fetch(photoUrl);
@@ -749,10 +766,14 @@
                 if (!blob.type.startsWith('image/')) throw new Error('Berkas bukan gambar.');
                 const extension = blob.type.split('/')[1].replace('jpeg', 'jpg');
                 const file = new File([blob], `engagement.${extension}`, { type: blob.type });
-                if (appState.photoPath === photoPath) whatsAppSharePhoto = file;
+                if (appState.photoPath === photoPath) {
+                    whatsAppSharePhoto = file;
+                    setWhatsAppShareButton(true);
+                }
             } catch (error) {
                 whatsAppSharePhotoError = error.message || 'terjadi kesalahan.';
                 console.error('Gagal menyiapkan foto untuk dibagikan:', error);
+                setWhatsAppShareButton(true);
             }
         }
 
@@ -865,8 +886,7 @@
             return "";
         }
         function buildShareText() {
-            const url = getShareUrl();
-            return `Engagement\n\nUndangan pertunangan ${appState.shortNames}:\n${url}`;
+            return `Engagement ${appState.fullNames}`;
         }
 
         /* ===== ROUTING BERDASARKAN NAMA (SLUG) ===== */
@@ -983,26 +1003,31 @@
 
         function shareToWhatsApp() {
             const text = buildShareText();
-            const canSharePhoto = whatsAppSharePhoto && typeof navigator.share === 'function'
-                && typeof navigator.canShare === 'function'
-                && navigator.canShare({ files: [whatsAppSharePhoto] });
+            const shareData = whatsAppSharePhoto
+                ? { files: [whatsAppSharePhoto], title: 'Engagement', text }
+                : null;
+            const canSharePhoto = shareData && typeof navigator.share === 'function'
+                && typeof navigator.canShare === 'function' && navigator.canShare(shareData);
             if (canSharePhoto) {
-                navigator.share({
-                    files: [whatsAppSharePhoto],
-                    title: 'Engagement',
-                    text
-                }).catch(error => {
+                navigator.share(shareData).catch(error => {
                     if (error.name !== 'AbortError') {
                         showToast(`Gagal membagikan foto: ${error.message || 'silakan coba lagi.'}`);
                     }
                 });
                 return;
             }
-            if (appState.photoPath) {
-                const reason = whatsAppSharePhotoError
-                    ? `Foto gagal disiapkan: ${whatsAppSharePhotoError}`
-                    : 'Perangkat ini belum mendukung lampiran foto';
-                showToast(`${reason}. WhatsApp akan dibuka dengan pesan dan tautannya.`);
+
+            if (appState.photoPath && whatsAppSharePhoto) {
+                const downloadUrl = URL.createObjectURL(whatsAppSharePhoto);
+                const downloadLink = document.createElement('a');
+                downloadLink.href = downloadUrl;
+                downloadLink.download = whatsAppSharePhoto.name;
+                downloadLink.click();
+                setTimeout(() => URL.revokeObjectURL(downloadUrl), 60_000);
+                showToast('Foto diunduh. Lampirkan foto tersebut di WhatsApp setelah chat terbuka.');
+            } else if (appState.photoPath) {
+                showToast(`Foto belum siap dibagikan${whatsAppSharePhotoError ? `: ${whatsAppSharePhotoError}` : '.'}`);
+                return;
             }
             window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
         }

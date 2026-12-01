@@ -507,19 +507,19 @@
             <section id="tab-share" class="tab-panel">
                 <div class="mb-5 px-1">
                     <h2 class="font-script text-[2.1rem] font-semibold text-[#F6F3E8] leading-[1.05]">Bagikan kartu</h2>
-                    <p class="mt-2 text-[13px] leading-relaxed text-[#B8C7BB] max-w-[22rem]">Salin teks pemberitahuan untuk grup WhatsApp, atau buka kartu dalam tampilan bersih.</p>
+                    <p class="mt-2 text-[13px] leading-relaxed text-[#B8C7BB] max-w-[22rem]">Bagikan foto undangan dengan pesan singkat, atau buka kartu dalam tampilan bersih.</p>
                 </div>
 
                 <div class="paper mb-4">
-                    <h3 class="font-script text-[1.4rem] font-semibold leading-none">Teks pemberitahuan</h3>
-                    <p class="text-[12px] text-[#667369] mt-1 mb-3">Siap ditempel ke WhatsApp atau chat.</p>
+                    <h3 class="font-script text-[1.4rem] font-semibold leading-none">Pesan WhatsApp</h3>
+                    <p class="text-[12px] text-[#667369] mt-1 mb-3">Pesan singkat untuk menemani foto dan tautan undangan.</p>
                     <div id="copyable-preview-box" class="bg-[#F0F4F0] rounded-2xl p-3.5 text-[12.5px] text-[#263C2E]/90 leading-relaxed border border-[#DCE6DD] mb-4 select-all"></div>
                     <div class="grid grid-cols-2 gap-2.5">
                         <button onclick="copyAnnouncementText()" class="gold-btn !min-h-[2.9rem] !text-[13px]">
                             <i data-lucide="clipboard-check" class="w-4 h-4"></i><span>Salin teks</span>
                         </button>
                         <button onclick="shareToWhatsApp()" class="wa-btn">
-                            <i data-lucide="share-2" class="w-4 h-4"></i><span>Kirim via WA</span>
+                            <i data-lucide="share-2" class="w-4 h-4"></i><span>Bagikan foto + link</span>
                         </button>
                     </div>
                 </div>
@@ -694,6 +694,8 @@
             slug: "",
             wishes: []
         };
+        let whatsAppSharePhoto = null;
+        let whatsAppSharePhotoError = null;
 
         /* ===== SUPABASE ===== */
         const SUPABASE_URL = "https://avdpfpvmjqqjcalpbjrq.supabase.co";
@@ -724,12 +726,34 @@
             document.getElementById('announcement-quote-text').textContent = appState.exactMessage;
             document.getElementById('monogram').textContent = getMonogram(appState.fullNames);
             applyAnnouncementPhoto();
+            void prepareWhatsAppSharePhoto();
             refreshShareText();
         }
 
         function getAnnouncementPhotoUrl(path = appState.photoPath) {
             if (!path || !sb) return '';
             return sb.storage.from('announcement-photos').getPublicUrl(path).data.publicUrl;
+        }
+
+        async function prepareWhatsAppSharePhoto() {
+            const photoPath = appState.photoPath;
+            const photoUrl = getAnnouncementPhotoUrl(photoPath);
+            whatsAppSharePhoto = null;
+            whatsAppSharePhotoError = null;
+            if (!photoUrl || typeof File === 'undefined') return;
+
+            try {
+                const response = await fetch(photoUrl);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const blob = await response.blob();
+                if (!blob.type.startsWith('image/')) throw new Error('Berkas bukan gambar.');
+                const extension = blob.type.split('/')[1].replace('jpeg', 'jpg');
+                const file = new File([blob], `engagement.${extension}`, { type: blob.type });
+                if (appState.photoPath === photoPath) whatsAppSharePhoto = file;
+            } catch (error) {
+                whatsAppSharePhotoError = error.message || 'terjadi kesalahan.';
+                console.error('Gagal menyiapkan foto untuk dibagikan:', error);
+            }
         }
 
         function applyAnnouncementPhoto() {
@@ -842,7 +866,7 @@
         }
         function buildShareText() {
             const url = getShareUrl();
-            return appState.exactMessage + "\n\n— " + appState.fullNames + (url ? "\n\n" + url : "");
+            return `Engagement\n\nUndangan pertunangan ${appState.shortNames}:\n${url}`;
         }
 
         /* ===== ROUTING BERDASARKAN NAMA (SLUG) ===== */
@@ -942,7 +966,7 @@
             const text = buildShareText();
             if (navigator.clipboard && window.isSecureContext) {
                 navigator.clipboard.writeText(text)
-                    .then(() => showToast("Teks pemberitahuan berhasil disalin!"))
+                    .then(() => showToast("Pesan WhatsApp berhasil disalin."))
                     .catch(() => fallbackCopy(text));
             } else {
                 fallbackCopy(text);
@@ -952,14 +976,35 @@
             const ta = document.createElement('textarea');
             ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
             document.body.appendChild(ta); ta.select();
-            try { document.execCommand('copy'); showToast("Teks pemberitahuan berhasil disalin!"); }
+            try { document.execCommand('copy'); showToast("Pesan WhatsApp berhasil disalin."); }
             catch (e) { showToast("Gagal menyalin teks. Silakan salin secara manual."); }
             document.body.removeChild(ta);
         }
 
         function shareToWhatsApp() {
-            const text = encodeURIComponent(buildShareText());
-            window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
+            const text = buildShareText();
+            const canSharePhoto = whatsAppSharePhoto && typeof navigator.share === 'function'
+                && typeof navigator.canShare === 'function'
+                && navigator.canShare({ files: [whatsAppSharePhoto] });
+            if (canSharePhoto) {
+                navigator.share({
+                    files: [whatsAppSharePhoto],
+                    title: 'Engagement',
+                    text
+                }).catch(error => {
+                    if (error.name !== 'AbortError') {
+                        showToast(`Gagal membagikan foto: ${error.message || 'silakan coba lagi.'}`);
+                    }
+                });
+                return;
+            }
+            if (appState.photoPath) {
+                const reason = whatsAppSharePhotoError
+                    ? `Foto gagal disiapkan: ${whatsAppSharePhotoError}`
+                    : 'Perangkat ini belum mendukung lampiran foto';
+                showToast(`${reason}. WhatsApp akan dibuka dengan pesan dan tautannya.`);
+            }
+            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
         }
 
         function toggleCleanMode(enable) {

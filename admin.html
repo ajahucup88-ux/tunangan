@@ -553,15 +553,15 @@
                 <div class="mb-5">
                     <span class="text-[10px] uppercase tracking-[0.2em] text-pastel-gold font-semibold">Share & Customize</span>
                     <h2 class="font-script text-3xl font-semibold text-pastel-charcoal leading-tight">Bagikan & Simpan</h2>
-                    <p class="text-xs text-pastel-muted mt-1 leading-relaxed">Bagikan pemberitahuan melalui WhatsApp atau pilih beberapa kontak dari ponsel.</p>
+                    <p class="text-xs text-pastel-muted mt-1 leading-relaxed">Bagikan foto undangan dengan pesan singkat, atau kirim tautannya ke beberapa kontak.</p>
                 </div>
 
                 <div class="bg-white/90 rounded-3xl p-5 border border-pastel-gold/25 shadow-sm mb-4">
                     <div class="flex items-center gap-2 mb-3">
                         <div class="w-8 h-8 rounded-xl bg-pastel-sageLight text-pastel-sage flex items-center justify-center"><i data-lucide="copy" class="w-4 h-4"></i></div>
                         <div>
-                            <h3 class="text-sm font-semibold text-pastel-charcoal">Teks Pemberitahuan</h3>
-                            <p class="text-[11px] text-pastel-muted">Siap tempel ke WhatsApp / Chat</p>
+                            <h3 class="text-sm font-semibold text-pastel-charcoal">Pesan WhatsApp</h3>
+                            <p class="text-[11px] text-pastel-muted">Pesan singkat untuk menemani foto dan tautan undangan</p>
                         </div>
                     </div>
                     <div id="copyable-preview-box" class="bg-pastel-cream rounded-2xl p-3.5 text-xs text-pastel-charcoal/90 leading-relaxed border border-pastel-sand mb-3.5 select-all"></div>
@@ -570,7 +570,7 @@
                             <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i><span>Salin Teks</span>
                         </button>
                         <button onclick="shareToWhatsApp()" class="py-3 px-4 rounded-xl bg-[#25D366]/15 text-[#1B8A44] border border-[#25D366]/30 text-xs font-medium hover:bg-[#25D366]/25 transition flex items-center justify-center gap-1.5 active:scale-95">
-                            <i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>Kirim via WA</span>
+                            <i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>Bagikan foto + link</span>
                         </button>
                     </div>
                 </div>
@@ -583,7 +583,7 @@
                             <p class="text-[11px] text-pastel-muted">Pilih penerima dari kontak ponsel</p>
                         </div>
                     </div>
-                    <p class="text-[11px] text-pastel-muted leading-relaxed mb-3">Pilih beberapa kontak langsung dari pemilih kontak ponsel. Setelah selesai, buka chat WhatsApp satu per satu dan tekan Kirim untuk mengirim. Status berubah saat chat dibuka; aplikasi tidak dapat memastikan pesan sudah terkirim. Kontak tidak disimpan oleh aplikasi.</p>
+                    <p class="text-[11px] text-pastel-muted leading-relaxed mb-3">Pilih beberapa kontak langsung dari pemilih kontak ponsel. Setelah selesai, buka chat WhatsApp satu per satu dan tekan Kirim. Pesan massal menyertakan tautan; gunakan tombol Bagikan foto + link di atas untuk melampirkan foto. Status berubah saat chat dibuka, bukan saat pesan terkirim.</p>
                     <div class="flex gap-2">
                         <button type="button" onclick="pickWhatsAppContacts()" class="flex-1 min-h-11 px-4 rounded-xl bg-pastel-sage text-white text-xs font-medium hover:opacity-95 transition flex items-center justify-center gap-2">
                             <i data-lucide="contact-round" class="w-4 h-4"></i><span>Pilih Kontak HP</span>
@@ -805,6 +805,8 @@
             slug: "",
             wishes: []
         };
+        let whatsAppSharePhoto = null;
+        let whatsAppSharePhotoError = null;
 
         /* ===== SUPABASE ===== */
         const SUPABASE_URL = "https://avdpfpvmjqqjcalpbjrq.supabase.co";
@@ -835,12 +837,34 @@
             document.getElementById('announcement-quote-text').textContent = appState.exactMessage;
             document.getElementById('monogram').textContent = getMonogram(appState.fullNames);
             applyAnnouncementPhoto();
+            void prepareWhatsAppSharePhoto();
             refreshShareText();
         }
 
         function getAnnouncementPhotoUrl(path = appState.photoPath) {
             if (!path || !sb) return '';
             return sb.storage.from('announcement-photos').getPublicUrl(path).data.publicUrl;
+        }
+
+        async function prepareWhatsAppSharePhoto() {
+            const photoPath = appState.photoPath;
+            const photoUrl = getAnnouncementPhotoUrl(photoPath);
+            whatsAppSharePhoto = null;
+            whatsAppSharePhotoError = null;
+            if (!photoUrl || typeof File === 'undefined') return;
+
+            try {
+                const response = await fetch(photoUrl);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const blob = await response.blob();
+                if (!blob.type.startsWith('image/')) throw new Error('Berkas bukan gambar.');
+                const extension = blob.type.split('/')[1].replace('jpeg', 'jpg');
+                const file = new File([blob], `engagement.${extension}`, { type: blob.type });
+                if (appState.photoPath === photoPath) whatsAppSharePhoto = file;
+            } catch (error) {
+                whatsAppSharePhotoError = error.message || 'terjadi kesalahan.';
+                console.error('Gagal menyiapkan foto untuk dibagikan:', error);
+            }
         }
 
         function applyAnnouncementPhoto() {
@@ -949,7 +973,7 @@
         }
         function buildShareText() {
             const url = getShareUrl();
-            return appState.exactMessage + "\n\n— " + appState.fullNames + (url ? "\n\n" + url : "");
+            return `Engagement\n\nUndangan pertunangan ${appState.shortNames}:\n${url}`;
         }
 
         function refreshShareText() {
@@ -1016,7 +1040,7 @@
             const text = buildShareText();
             if (navigator.clipboard && window.isSecureContext) {
                 navigator.clipboard.writeText(text)
-                    .then(() => showToast("Teks pemberitahuan berhasil disalin!"))
+                    .then(() => showToast("Pesan WhatsApp berhasil disalin."))
                     .catch(() => fallbackCopy(text));
             } else {
                 fallbackCopy(text);
@@ -1026,30 +1050,39 @@
             const ta = document.createElement('textarea');
             ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
             document.body.appendChild(ta); ta.select();
-            try { document.execCommand('copy'); showToast("Teks pemberitahuan berhasil disalin!"); }
+            try { document.execCommand('copy'); showToast("Pesan WhatsApp berhasil disalin."); }
             catch (e) { showToast("Gagal menyalin teks. Silakan salin secara manual."); }
             document.body.removeChild(ta);
         }
 
         function shareToWhatsApp() {
-            const text = encodeURIComponent(buildShareText());
-            window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
+            const text = buildShareText();
+            const canSharePhoto = whatsAppSharePhoto && typeof navigator.share === 'function'
+                && typeof navigator.canShare === 'function'
+                && navigator.canShare({ files: [whatsAppSharePhoto] });
+            if (canSharePhoto) {
+                navigator.share({
+                    files: [whatsAppSharePhoto],
+                    title: 'Engagement',
+                    text
+                }).catch(error => {
+                    if (error.name !== 'AbortError') {
+                        showToast(`Gagal membagikan foto: ${error.message || 'silakan coba lagi.'}`);
+                    }
+                });
+                return;
+            }
+            if (appState.photoPath) {
+                const reason = whatsAppSharePhotoError
+                    ? `Foto gagal disiapkan: ${whatsAppSharePhotoError}`
+                    : 'Perangkat ini belum mendukung lampiran foto';
+                showToast(`${reason}. WhatsApp akan dibuka dengan pesan dan tautannya.`);
+            }
+            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
         }
 
         let whatsAppRecipients = [];
-        const WHATSAPP_OPENED_CONTACTS_KEY = 'tunangan-whatsapp-opened-contacts';
-
-        function loadWhatsAppOpenedPhones() {
-            try {
-                const stored = JSON.parse(localStorage.getItem(WHATSAPP_OPENED_CONTACTS_KEY) || '[]');
-                return new Set(Array.isArray(stored) ? stored.filter(phone => typeof phone === 'string') : []);
-            } catch (error) {
-                console.error('Gagal memuat status chat WhatsApp yang pernah dibuka.', error);
-                return new Set();
-            }
-        }
-
-        const whatsAppOpenedPhones = loadWhatsAppOpenedPhones();
+        let whatsAppRecipientsLoaded = false;
 
         function normalizeWhatsAppNumber(value) {
             const digits = String(value).replace(/\D/g, '');
@@ -1063,16 +1096,16 @@
             const count = document.getElementById('whatsapp-recipient-count');
             const list = document.getElementById('whatsapp-recipient-list');
             const clearButton = document.getElementById('clear-whatsapp-recipients');
-            const openedCount = whatsAppRecipients.filter(({ phone }) => whatsAppOpenedPhones.has(phone)).length;
+            const openedCount = whatsAppRecipients.filter(({ chatOpenedAt }) => chatOpenedAt).length;
             count.textContent = !whatsAppRecipients.length
                 ? 'Belum ada kontak dipilih.'
                 : `${whatsAppRecipients.length} kontak dipilih; ${openedCount} chat sudah dibuka. Tekan Kirim di WhatsApp untuk mengirim.`;
             clearButton.classList.toggle('hidden', !whatsAppRecipients.length);
             list.replaceChildren();
 
-            whatsAppRecipients.forEach(({ name, phone }, index) => {
+            whatsAppRecipients.forEach(({ id, name, phone, chatOpenedAt }, index) => {
                 const row = document.createElement('div');
-                const chatOpened = whatsAppOpenedPhones.has(phone);
+                const chatOpened = Boolean(chatOpenedAt);
                 row.className = `flex items-center justify-between gap-3 rounded-xl p-3 border transition ${chatOpened ? 'bg-[#E8F4EA] border-[#9BC7A3]' : 'bg-pastel-cream border-pastel-sand'}`;
 
                 const details = document.createElement('div');
@@ -1101,15 +1134,19 @@
                 openChat.className = 'shrink-0 rounded-lg bg-[#25D366]/15 px-3 py-2 text-[11px] font-medium text-[#1B6B3A] hover:bg-[#25D366]/25 transition';
                 openChat.textContent = chatOpened ? 'Buka Lagi' : 'Buka WhatsApp';
                 openChat.setAttribute('aria-label', `Buka chat WhatsApp untuk ${name}`);
-                openChat.addEventListener('click', () => {
-                    whatsAppOpenedPhones.add(phone);
-                    try {
-                        localStorage.setItem(WHATSAPP_OPENED_CONTACTS_KEY, JSON.stringify([...whatsAppOpenedPhones]));
-                    } catch (error) {
-                        console.error('Gagal menyimpan status chat WhatsApp.', error);
-                        showToast('Chat dibuka, tetapi statusnya gagal disimpan di browser ini.');
+                openChat.addEventListener('click', async () => {
+                    if (chatOpenedAt || !sb) return;
+                    const openedAt = new Date().toISOString();
+                    const { error } = await sb.from('whatsapp_recipients')
+                        .update({ chat_opened_at: openedAt })
+                        .eq('id', id);
+                    if (error) {
+                        showToast(`Chat dibuka, tetapi status gagal disimpan: ${error.message}`);
+                        return;
                     }
-                    setTimeout(renderWhatsAppRecipients, 0);
+                    const recipient = whatsAppRecipients.find(item => item.id === id);
+                    if (recipient) recipient.chatOpenedAt = openedAt;
+                    renderWhatsAppRecipients();
                 });
 
                 const removeContact = document.createElement('button');
@@ -1117,7 +1154,7 @@
                 removeContact.className = 'rounded-lg bg-red-50 px-3 py-2 text-[11px] font-medium text-red-700 border border-red-200 hover:bg-red-100 transition';
                 removeContact.textContent = 'Hapus';
                 removeContact.setAttribute('aria-label', `Hapus ${name} dari daftar`);
-                removeContact.addEventListener('click', () => removeWhatsAppRecipient(phone, name));
+                removeContact.addEventListener('click', () => removeWhatsAppRecipient(id, name));
 
                 actions.append(openChat, removeContact);
                 row.append(details, actions);
@@ -1126,6 +1163,10 @@
         }
 
         async function pickWhatsAppContacts() {
+            if (!whatsAppRecipientsLoaded) {
+                showToast('Daftar kontak belum selesai dimuat. Coba beberapa saat lagi.');
+                return;
+            }
             const contactPicker = navigator.contacts;
             if (!contactPicker || typeof contactPicker.select !== 'function') {
                 showToast('Pemilih kontak tidak didukung browser ini. Buka admin melalui browser Android yang mendukung Kontak.');
@@ -1144,11 +1185,25 @@
                     }
                 });
 
-                whatsAppRecipients = [...recipients.values()];
-                renderWhatsAppRecipients();
-                if (!whatsAppRecipients.length && contacts.length) {
+                const selectedRecipients = [...recipients.values()];
+                if (!selectedRecipients.length && contacts.length) {
                     showToast('Kontak yang dipilih tidak memiliki nomor WhatsApp yang valid.');
+                    return;
                 }
+                if (!selectedRecipients.length) return;
+
+                const rowsToSave = selectedRecipients.map(({ name, phone }) => ({
+                    name,
+                    phone,
+                    chat_opened_at: whatsAppRecipients.find(item => item.phone === phone)?.chatOpenedAt || null
+                }));
+                const { error } = await sb.from('whatsapp_recipients')
+                    .upsert(rowsToSave, { onConflict: 'phone' });
+                if (error) {
+                    showToast(`Gagal menyimpan kontak: ${error.message}`);
+                    return;
+                }
+                await loadWhatsAppRecipients();
             } catch (error) {
                 if (error.name !== 'AbortError') {
                     showToast(`Gagal membuka kontak: ${error.message || 'terjadi kesalahan.'}`);
@@ -1156,15 +1211,51 @@
             }
         }
 
+        async function loadWhatsAppRecipients() {
+            if (!sb || !adminReady) return;
+            const { data, error } = await sb.from('whatsapp_recipients')
+                .select('id, name, phone, chat_opened_at')
+                .order('created_at', { ascending: true })
+                .limit(500);
+            if (error) {
+                showToast(`Gagal memuat kontak WhatsApp: ${error.message}`);
+                return;
+            }
+            whatsAppRecipients = data.map(({ id, name, phone, chat_opened_at }) => ({
+                id,
+                name,
+                phone,
+                chatOpenedAt: chat_opened_at
+            }));
+            whatsAppRecipientsLoaded = true;
+            renderWhatsAppRecipients();
+        }
+
         function clearWhatsAppRecipients() {
             if (!confirm(`Hapus ${whatsAppRecipients.length} kontak dari daftar WhatsApp?`)) return;
+            void deleteAllWhatsAppRecipients();
+        }
+
+        async function deleteAllWhatsAppRecipients() {
+            const ids = whatsAppRecipients.map(({ id }) => id);
+            if (!ids.length) return;
+            const { error } = await sb.from('whatsapp_recipients').delete().in('id', ids);
+            if (error) {
+                showToast(`Gagal menghapus kontak: ${error.message}`);
+                return;
+            }
             whatsAppRecipients = [];
             renderWhatsAppRecipients();
         }
 
-        function removeWhatsAppRecipient(phone, name) {
+        async function removeWhatsAppRecipient(id, name) {
             if (!confirm(`Hapus ${name} dari daftar WhatsApp?`)) return;
-            whatsAppRecipients = whatsAppRecipients.filter(recipient => recipient.phone !== phone);
+            const { error } = await sb.from('whatsapp_recipients').delete().eq('id', id);
+            if (error) {
+                showToast(`Gagal menghapus ${name}: ${error.message}`);
+                return;
+            }
+            whatsAppRecipients = whatsAppRecipients.filter(recipient => recipient.id !== id);
             renderWhatsAppRecipients();
         }
 
@@ -1565,7 +1656,7 @@
             document.body.classList.remove('admin-auth-pending');
             document.getElementById('login-overlay').classList.add('hidden');
             document.getElementById('logout-btn').classList.remove('hidden');
-            void Promise.all([loadAnnouncement(), loadWishes()]);
+            void Promise.all([loadAnnouncement(), loadWishes(), loadWhatsAppRecipients()]);
             subscribeWishes();
         }
         function showLogin(message = '') {
@@ -1584,6 +1675,9 @@
             await sb.auth.signOut();
             if (adminChannel) { sb.removeChannel(adminChannel); adminChannel = null; }
             appState.wishes = []; renderWishes();
+            whatsAppRecipients = [];
+            whatsAppRecipientsLoaded = false;
+            renderWhatsAppRecipients();
         }
 
         document.getElementById('login-form').addEventListener('submit', async (e) => {

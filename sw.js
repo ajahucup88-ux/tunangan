@@ -1,9 +1,9 @@
 /* Service worker — Pemberitahuan Pertunangan
    Ubah VERSION setiap kali index.html diperbarui agar cache lama dibersihkan. */
-const VERSION = 'v3';
+const VERSION = 'v4';
 const SHELL = 'shell-' + VERSION;
 const RUNTIME = 'runtime-' + VERSION;
-const SHELL_FILES = ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
+const SHELL_FILES = ['./', './admin.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 const CDN_HOSTS = ['cdn.tailwindcss.com', 'unpkg.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', (e) => {
@@ -28,17 +28,40 @@ self.addEventListener('fetch', (e) => {
 
     // Halaman: jaringan dulu, cadangan dari cache (juga untuk alamat /nama-pasangan yang dijawab 404 oleh GitHub Pages)
     if (req.mode === 'navigate') {
+        const scopePath = new URL(self.registration.scope).pathname;
+        const scopedPath = url.pathname.startsWith(scopePath)
+            ? url.pathname.slice(scopePath.length)
+            : url.pathname.replace(/^\//, '');
+        const normalizedPath = scopedPath.replace(/\/+$/, '');
+        const isAdminRoute = normalizedPath === 'admin';
+        const isAdminPage = isAdminRoute || normalizedPath === 'admin.html';
+        const isRootPage = normalizedPath === '' || normalizedPath === 'index.html';
+        const adminUrl = new URL(scopePath + 'admin.html' + url.search, url.origin);
+        const cacheKey = isAdminPage ? new URL(scopePath + 'admin.html', url.origin) : req;
+
         e.respondWith(
-            fetch(req)
+            fetch(isAdminRoute ? adminUrl : req)
                 .then((res) => {
                     if (res.ok) {
-                        const copy = res.clone();
-                        caches.open(SHELL).then((c) => c.put('./', copy));
+                        if (isRootPage || isAdminPage) {
+                            const copy = res.clone();
+                            caches.open(SHELL).then((c) => c.put(isAdminPage ? cacheKey : './', copy));
+                        }
                         return res;
                     }
-                    return caches.match('./').then((cached) => cached || res);
+                    return caches.match(cacheKey)
+                        .then((cached) => cached || (isAdminPage ? res : caches.match('./')))
+                        .then((cached) => cached || res);
                 })
-                .catch(() => caches.match('./'))
+                .catch(() => caches.match(cacheKey).then((cached) => {
+                    if (cached || isAdminPage) {
+                        return cached || new Response('Halaman admin tidak tersedia saat offline.', {
+                            status: 503,
+                            headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+                        });
+                    }
+                    return caches.match('./');
+                }))
         );
         return;
     }

@@ -56,6 +56,25 @@
             -webkit-tap-highlight-color: transparent;
             overflow: hidden;
         }
+        body.admin-auth-pending {
+            background: #263C2E;
+        }
+        body.admin-auth-pending #bg-layer,
+        body.admin-auth-pending #petals,
+        body.admin-auth-pending #exit-clean-mode,
+        body.admin-auth-pending #toast-container,
+        body.admin-auth-pending #app-shell,
+        body.admin-auth-pending #logout-btn {
+            display: none !important;
+        }
+        body.admin-auth-pending #login-overlay {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 1000 !important;
+            display: flex !important;
+            background: #263C2E !important;
+            backdrop-filter: none !important;
+        }
 
         /* ===== BACKGROUND LAYER ===== */
         #bg-layer {
@@ -259,7 +278,7 @@
         body.clean-card-mode #exit-clean-mode { display: flex !important; }
     </style>
 </head>
-<body class="font-sans antialiased flex items-stretch justify-center">
+<body class="admin-auth-pending font-sans antialiased flex items-stretch justify-center">
 
     <!-- Background (diisi lewat JS) -->
     <div id="bg-layer" aria-hidden="true"><div class="bg-dots"></div></div>
@@ -1220,36 +1239,71 @@
         }
 
         async function enterAdminIfAllowed() {
-            const { data: sess } = await sb.auth.getSession();
-            if (!sess.session) return showLogin();
-            const { data: ok, error } = await sb.rpc('is_admin');
-            if (error || ok !== true) {
-                await sb.auth.signOut();
-                const err = document.getElementById('login-error');
-                err.textContent = 'Akun ini bukan admin.'; err.classList.remove('hidden');
-                return showLogin();
+            const errorElement = document.getElementById('login-error');
+            if (!sb) {
+                showLogin('Layanan login tidak tersedia. Periksa koneksi lalu muat ulang halaman.');
+                return;
             }
-            adminReady = true;
-            document.getElementById('login-overlay').classList.add('hidden');
-            document.getElementById('logout-btn').classList.remove('hidden');
+
+            let session;
+            try {
+                const { data, error } = await sb.auth.getSession();
+                if (error) throw error;
+                session = data.session;
+            } catch (error) {
+                showLogin(`Gagal memeriksa sesi: ${error.message || 'periksa koneksi lalu coba lagi.'}`);
+                return;
+            }
+            if (!session) {
+                showLogin();
+                return;
+            }
+
+            try {
+                const { data: isAdmin, error } = await sb.rpc('is_admin');
+                if (error) throw error;
+                if (isAdmin !== true) {
+                    await sb.auth.signOut();
+                    showLogin('Akun ini bukan admin.');
+                    return;
+                }
+            } catch (error) {
+                showLogin(`Gagal memverifikasi akses admin: ${error.message || 'coba lagi.'}`);
+                return;
+            }
+
             await loadAnnouncement();
             await loadWishes();
             subscribeWishes();
+            adminReady = true;
+            document.body.classList.remove('admin-auth-pending');
+            document.getElementById('login-overlay').classList.add('hidden');
+            document.getElementById('logout-btn').classList.remove('hidden');
         }
-        function showLogin() {
+        function showLogin(message = '') {
             adminReady = false;
+            document.body.classList.add('admin-auth-pending');
+            const errorElement = document.getElementById('login-error');
+            if (errorElement) {
+                errorElement.textContent = message;
+                errorElement.classList.toggle('hidden', !message);
+            }
             document.getElementById('login-overlay').classList.remove('hidden');
             document.getElementById('logout-btn').classList.add('hidden');
         }
         async function adminLogout() {
+            showLogin();
             await sb.auth.signOut();
             if (adminChannel) { sb.removeChannel(adminChannel); adminChannel = null; }
             appState.wishes = []; renderWishes();
-            showLogin();
         }
 
         document.getElementById('login-form').addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (!sb) {
+                showLogin('Layanan login tidak tersedia. Periksa koneksi lalu muat ulang halaman.');
+                return;
+            }
             const err = document.getElementById('login-error');
             const btn = document.getElementById('login-btn');
             err.classList.add('hidden'); btn.disabled = true; btn.textContent = 'Memeriksa...';

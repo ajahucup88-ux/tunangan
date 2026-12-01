@@ -595,9 +595,9 @@
 
         <!-- Bottom Nav -->
         <nav id="bottom-nav" class="absolute bottom-0 left-0 right-0 bg-white/85 backdrop-blur-md border-t border-pastel-gold/20 px-4 py-2.5 shadow-nav z-20">
-            <div class="grid grid-cols-3 gap-1.5">
+            <div class="grid grid-cols-4 gap-1.5">
                 <button onclick="switchTab('announcement')" id="nav-btn-announcement" class="nav-tab-btn active flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition-all text-pastel-sage bg-pastel-sageLight/90 font-medium">
-                    <i data-lucide="mail-open" class="w-4 h-4 mb-1"></i><span class="text-[11px]">Pemberitahuan</span>
+                    <i data-lucide="mail-open" class="w-4 h-4 mb-1"></i><span class="text-[11px]">Beranda</span>
                 </button>
                 <button onclick="switchTab('wishes')" id="nav-btn-wishes" class="nav-tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition-all text-pastel-muted hover:text-pastel-charcoal hover:bg-pastel-cream">
                     <div class="relative">
@@ -608,6 +608,9 @@
                 </button>
                 <button onclick="switchTab('share')" id="nav-btn-share" class="nav-tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition-all text-pastel-muted hover:text-pastel-charcoal hover:bg-pastel-cream">
                     <i data-lucide="share-2" class="w-4 h-4 mb-1"></i><span class="text-[11px]">Bagikan</span>
+                </button>
+                <button id="logout-btn" onclick="adminLogout()" class="hidden nav-tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition-all text-pastel-muted hover:text-red-700 hover:bg-red-50">
+                    <i data-lucide="log-out" class="w-4 h-4 mb-1"></i><span class="text-[11px]">Keluar</span>
                 </button>
             </div>
         </nav>
@@ -1218,8 +1221,6 @@
             </div>
         </div>
     </div>
-
-    <button id="logout-btn" onclick="adminLogout()" class="hidden fixed bottom-24 right-4 z-40 px-3.5 py-2 rounded-full bg-pastel-charcoal text-white text-[11px] font-medium shadow-lg">Keluar Admin</button>
 
     <script>
         /* ===== ADMIN OVERRIDES (dimuat setelah script utama) ===== */

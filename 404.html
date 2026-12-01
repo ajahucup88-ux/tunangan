@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#F7E4DF">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>Pemberitahuan Pertunangan - Intimate Engagement</title>
+        <meta name="description" content="Pemberitahuan pertunangan dalam lingkup keluarga inti. Mohon doa restunya.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Pemberitahuan Pertunangan">
+    <meta property="og:description" content="Dengan segala kerendahan hati, kami menyampaikan kabar pertunangan kami. Mohon doa restunya.">
+    <meta property="og:locale" content="id_ID">
+    <meta name="robots" content="noindex, nofollow">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Playfair+Display:ital,wght@0,500;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        script: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Poppins"', 'sans-serif'],
+                    },
+                    colors: {
+                        pastel: {
+                            cream: '#FCF8F3',
+                            sand: '#F0E6DB',
+                            sage: '#6F8269',
+                            sageLight: '#E8EFE6',
+                            rose: '#C48A83',
+                            roseLight: '#F9EAE7',
+                            gold: '#B98F45',
+                            goldLight: '#F7EEDB',
+                            charcoal: '#2E312E',
+                            muted: '#6E736E'
+                        }
+                    },
+                    boxShadow: {
+                        soft: '0 30px 60px -20px rgba(111, 82, 70, 0.28)',
+                        card: '0 14px 34px -8px rgba(185, 143, 69, 0.18)',
+                        nav: '0 -10px 25px -5px rgba(0,0,0,0.05)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body { height: 100%; }
+        body {
+            background: #F8EDE8;
+            color: #2E312E;
+            -webkit-tap-highlight-color: transparent;
+            overflow: hidden;
+        }
+
+        /* ===== BACKGROUND LAYER ===== */
+        #bg-layer {
+            position: fixed; inset: 0; z-index: 0; overflow: hidden;
+            background:
+                radial-gradient(60% 50% at 15% 10%, rgba(255,255,255,.85), transparent 70%),
+                radial-gradient(55% 45% at 90% 85%, rgba(231,237,228,.95), transparent 70%),
+                linear-gradient(160deg, #FDF6F0 0%, #F7E4DF 48%, #E6EDE2 100%);
+        }
+        #bg-layer::before, #bg-layer::after {
+            content: ""; position: absolute; border-radius: 50%; filter: blur(60px); pointer-events: none;
+        }
+        #bg-layer::before { width: 380px; height: 380px; left: -120px; bottom: 8%; background: rgba(201,150,143,.28); }
+        #bg-layer::after  { width: 420px; height: 420px; right: -140px; top: 4%; background: rgba(197,160,89,.20); }
+        .bg-dots {
+            position: absolute; inset: 0; opacity: .5;
+            background-image: radial-gradient(rgba(185,143,69,.35) 0.8px, transparent 0.8px);
+            background-size: 28px 28px;
+            -webkit-mask-image: radial-gradient(ellipse at center, transparent 30%, #000 100%);
+                    mask-image: radial-gradient(ellipse at center, transparent 30%, #000 100%);
+        }
+        .bg-branch { position: absolute; pointer-events: none; }
+        /* Memakai properti rotate/translate terpisah agar tidak menimpa transform inline */
+        .sway { animation: sway 9s ease-in-out infinite; }
+        @keyframes sway { 0%,100% { rotate: -1.4deg;} 50% { rotate: 1.8deg;} }
+        .drift { animation: drift 7s ease-in-out infinite; }
+        @keyframes drift { 0%,100% { translate: 0 0; } 50% { translate: 6px -16px; } }
+
+        /* Blob latar bergerak pelan */
+        #bg-layer::before { animation: blobA 16s ease-in-out infinite; }
+        #bg-layer::after  { animation: blobB 19s ease-in-out infinite; }
+        @keyframes blobA { 0%,100% { transform: translate(0,0) scale(1);} 50% { transform: translate(60px,-50px) scale(1.15);} }
+        @keyframes blobB { 0%,100% { transform: translate(0,0) scale(1);} 50% { transform: translate(-70px,60px) scale(1.12);} }
+
+        /* Kilau bintang */
+        .sparkle {
+            position: absolute; width: 10px; height: 10px; opacity: 0; pointer-events: none;
+            background: radial-gradient(circle, #fff 0%, rgba(216,180,106,.9) 35%, transparent 70%);
+            clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+            animation: twinkle ease-in-out infinite;
+        }
+        @keyframes twinkle {
+            0%,100% { opacity: 0; transform: scale(.3) rotate(0deg); }
+            50% { opacity: .95; transform: scale(1.1) rotate(90deg); }
+        }
+
+        /* Kemunculan bertahap isi kartu */
+        @keyframes riseIn { from { opacity: 0; transform: translateY(18px) scale(.98);} to { opacity: 1; transform: none;} }
+        #tab-announcement.active > div:first-child > :nth-child(2) { animation: riseIn .8s .05s cubic-bezier(.16,1,.3,1) both; }
+        #tab-announcement.active > div:first-child > :nth-child(3) { animation: riseIn .8s .30s cubic-bezier(.16,1,.3,1) both; }
+        #tab-announcement.active > div:first-child > :nth-child(4) { animation: riseIn .8s .50s cubic-bezier(.16,1,.3,1) both; }
+        #tab-announcement.active #action-cta-wrapper > :nth-child(1) { animation: riseIn .8s .70s cubic-bezier(.16,1,.3,1) both; }
+        #tab-announcement.active #action-cta-wrapper > :nth-child(2) { animation: riseIn .8s .85s cubic-bezier(.16,1,.3,1) both; }
+        #wishes-list > article { animation: riseIn .6s cubic-bezier(.16,1,.3,1) both; }
+        #wishes-list > article:nth-child(2) { animation-delay: .08s; }
+        #wishes-list > article:nth-child(3) { animation-delay: .16s; }
+        #wishes-list > article:nth-child(n+4) { animation-delay: .24s; }
+        #tab-share.active > div { animation: riseIn .6s cubic-bezier(.16,1,.3,1) both; }
+        #tab-share.active > div:nth-child(3) { animation-delay: .1s; }
+        #tab-share.active > div:nth-child(4) { animation-delay: .2s; }
+        #tab-share.active > div:nth-child(5) { animation-delay: .3s; }
+
+        /* Kilau cahaya menyapu lengkungan */
+        .rounded-t-\[11rem\]::after {
+            content: ""; position: absolute; inset: 0; pointer-events: none;
+            background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.6) 50%, transparent 65%);
+            transform: translateX(-130%); animation: sheen 7s 1.5s ease-in-out infinite;
+        }
+        @keyframes sheen { 0%,55% { transform: translateX(-130%);} 100% { transform: translateX(130%);} }
+
+        /* Hati berdetak */
+        .lucide-heart { animation: beat 1.9s ease-in-out infinite; transform-origin: center; }
+        @keyframes beat { 0%,100% { transform: scale(1);} 14% { transform: scale(1.28);} 28% { transform: scale(1);} 42% { transform: scale(1.18);} 56% { transform: scale(1);} }
+
+        /* Cincin bertaut perlahan */
+        .animate-float svg circle { transform-box: fill-box; transform-origin: center; }
+        .animate-float svg circle:nth-of-type(1) { animation: ringL 4.5s ease-in-out infinite; }
+        .animate-float svg circle:nth-of-type(2) { animation: ringR 4.5s ease-in-out infinite; }
+        @keyframes ringL { 0%,100% { transform: translateX(-1.8px);} 50% { transform: translateX(1px);} }
+        @keyframes ringR { 0%,100% { transform: translateX(1.8px);} 50% { transform: translateX(-1px);} }
+        @keyframes glowPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(216,180,106,.0), 0 4px 10px rgba(185,143,69,.12);} 50% { box-shadow: 0 0 0 10px rgba(216,180,106,.14), 0 6px 18px rgba(185,143,69,.28);} }
+
+        /* Emas berkilau pada monogram */
+        .gold-text { background-size: 220% 100%; animation: goldShift 5s ease-in-out infinite; }
+        @keyframes goldShift { 0%,100% { background-position: 0% 50%;} 50% { background-position: 100% 50%;} }
+
+        /* Interaksi tombol */
+        button { transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease, opacity .2s ease; }
+        button:active { transform: translateY(0) scale(.98); }
+        #nav-wish-dot { animation: ping-dot 1.6s ease-in-out infinite; }
+        @keyframes ping-dot { 0%,100% { transform: scale(1); opacity: 1;} 50% { transform: scale(1.7); opacity: .45;} }
+
+        .petal {
+            position: absolute; top: -30px; width: 12px; height: 16px;
+            border-radius: 80% 0 80% 0;
+            background: linear-gradient(135deg, #F6DAD5, #E1A59C);
+            opacity: .75; pointer-events: none;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            0%   { transform: translate3d(0,-10vh,0) rotate(0deg); }
+            40%  { transform: translate3d(calc(var(--dx) * .3), 40vh, 0) rotate(150deg); }
+            100% { transform: translate3d(var(--dx),112vh,0) rotate(300deg); }
+        }
+        /* Lapisan daun/kelopak: jangan bergantung pada Tailwind agar selalu tampil */
+        #petals { position: fixed; inset: 0; z-index: 15; pointer-events: none; overflow: hidden; }
+
+        /* Mode "kurangi gerakan" (sering aktif otomatis di HP: hemat baterai / hapus animasi).
+           Gerakan UI dihentikan, tetapi daun & kelopak tetap jatuh pelan sebagai dekorasi. */
+        @media (prefers-reduced-motion: reduce) {
+            .sway, .drift, .animate-float, .gold-text, .lucide-heart, #nav-wish-dot,
+            .animate-float svg circle, #bg-layer::before, #bg-layer::after,
+            .rounded-t-\[11rem\]::after, .tab-panel, .tab-panel *, #wishes-list > article { animation: none !important; }
+            .sparkle { display: none; }
+            .leaf { animation-duration: 24s !important; }
+            .leaf i { animation: none !important; transform: rotate(-22deg); }
+            .petal { animation-duration: 28s !important; }
+        }
+
+        /* ===== TABS ===== */
+        .tab-panel { display: none; animation: fadeSlideUp .45s cubic-bezier(.16,1,.3,1) forwards; }
+        .tab-panel.active { display: block; }
+        @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(14px);} to { opacity: 1; transform: translateY(0);} }
+
+        @keyframes slowFloat { 0%,100% { transform: translateY(0) rotate(0);} 50% { transform: translateY(-5px) rotate(1.5deg);} }
+        .animate-float { animation: slowFloat 6s ease-in-out infinite, glowPulse 3.5s ease-in-out infinite; }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #D9CCBE; border-radius: 10px; }
+
+        .gold-text {
+            background: linear-gradient(120deg, #9C7432, #D8B46A 45%, #9C7432);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+
+        /* ===== DAUN JATUH ===== */
+        .leaf {
+            position: absolute; top: -50px; pointer-events: none; will-change: transform;
+            animation: leafFall linear infinite;
+        }
+        .leaf i {
+            display: block; width: 100%; height: 100%; background-size: contain; background-repeat: no-repeat;
+            animation: leafSway ease-in-out infinite alternate; will-change: transform;
+            filter: drop-shadow(0 2px 2px rgba(60,80,55,.18));
+        }
+        .leaf-a i { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 40'%3E%3Cpath d='M12 1C3 10 2 26 12 39 22 26 21 10 12 1Z' fill='%236F8269'/%3E%3Cpath d='M12 5V38' stroke='%23fff' stroke-opacity='.55' stroke-width='1' fill='none'/%3E%3C/svg%3E"); }
+        .leaf-b i { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 40'%3E%3Cpath d='M12 1C3 10 2 26 12 39 22 26 21 10 12 1Z' fill='%238FA386'/%3E%3Cpath d='M12 5V38' stroke='%23fff' stroke-opacity='.55' stroke-width='1' fill='none'/%3E%3C/svg%3E"); }
+        .leaf-c i { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 40'%3E%3Cpath d='M12 1C3 10 2 26 12 39 22 26 21 10 12 1Z' fill='%23A9AF7C'/%3E%3Cpath d='M12 5V38' stroke='%23fff' stroke-opacity='.55' stroke-width='1' fill='none'/%3E%3C/svg%3E"); }
+        /* Jatuh tidak lurus: kecepatan & arah sedikit berubah di tiap tahap, seperti tertiup angin */
+        @keyframes leafFall {
+            0%   { transform: translate3d(0,-10vh,0); opacity: 0; }
+            8%   { opacity: var(--op, .85); }
+            30%  { transform: translate3d(calc(var(--dx) * .15), 26vh, 0); }
+            58%  { transform: translate3d(calc(var(--dx) * .65), 56vh, 0); }
+            82%  { transform: translate3d(calc(var(--dx) * .85), 86vh, 0); opacity: var(--op, .85); }
+            100% { transform: translate3d(var(--dx), 108vh, 0); opacity: 0; }
+        }
+        /* Ayunan seperti bandul + kepakan tipis (bukan berputar penuh); bolak-balik lewat "alternate" */
+        @keyframes leafSway {
+            0%   { transform: perspective(400px) translateX(calc(var(--amp) * -1)) rotate(calc(var(--rot) * -1)) rotateY(-38deg); }
+            50%  { transform: perspective(400px) translateX(calc(var(--amp) * .1))  rotate(calc(var(--rot) * .12)) rotateY(42deg); }
+            100% { transform: perspective(400px) translateX(var(--amp))             rotate(var(--rot))             rotateY(-32deg); }
+        }
+
+        /* ===== MOBILE-FIRST ===== */
+        html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+        body { overscroll-behavior: none; height: 100vh; height: 100dvh; touch-action: manipulation; }
+        #app-shell { height: 100vh; height: 100dvh; }
+        #top-header { padding-top: max(1rem, env(safe-area-inset-top)); padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
+        #content-scroll-area { padding-bottom: calc(5.75rem + env(safe-area-inset-bottom)); }
+        #bottom-nav { padding-bottom: calc(.625rem + env(safe-area-inset-bottom)); }
+        #toast-container { top: calc(1rem + env(safe-area-inset-top)); }
+        #exit-clean-mode { top: calc(1rem + env(safe-area-inset-top)); }
+        #card-couple-name { overflow-wrap: anywhere; text-wrap: balance; }
+        #announcement-quote-text { hyphens: auto; -webkit-hyphens: auto; }
+        #content-scroll-area { -webkit-overflow-scrolling: touch; }
+        input, textarea, button { touch-action: manipulation; }
+        @media (max-width: 640px) {
+            input, textarea { font-size: 16px !important; } /* cegah auto-zoom iOS */
+            #bg-layer::before, #bg-layer::after { filter: blur(40px); }
+        }
+        @media (hover: hover) {
+            button:hover { transform: translateY(-1px); }
+        }
+        @media (max-height: 640px) {
+            #bottom-nav .nav-tab-btn { padding-top: .35rem; padding-bottom: .35rem; }
+            #bottom-nav .nav-tab-btn i { margin-bottom: 0; }
+        }
+        @media (max-width: 340px) {
+            #header-couple-name { max-width: 7.5rem; }
+        }
+
+        /* ===== CLEAN CARD MODE ===== */
+        body.clean-card-mode #top-header,
+        body.clean-card-mode #bottom-nav,
+        body.clean-card-mode #action-cta-wrapper { display: none !important; }
+        body.clean-card-mode #app-shell { height: auto; max-height: none; max-width: 440px; }
+        body.clean-card-mode #content-scroll-area { padding-bottom: 1.5rem; overflow: visible; }
+        body.clean-card-mode { overflow: auto; }
+        body.clean-card-mode #exit-clean-mode { display: flex !important; }
+    </style>
+</head>
+<body class="font-sans antialiased flex items-stretch justify-center">
+
+    <!-- Background (diisi lewat JS) -->
+    <div id="bg-layer" aria-hidden="true"><div class="bg-dots"></div></div>
+    <div id="petals" class="fixed inset-0 z-[15] pointer-events-none overflow-hidden" aria-hidden="true"></div>
+
+    <button id="exit-clean-mode" onclick="toggleCleanMode(false)" class="hidden fixed top-5 right-5 z-50 bg-pastel-charcoal text-white px-4 py-2.5 rounded-full text-xs font-medium shadow-lg items-center gap-2 hover:bg-opacity-90 transition">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        <span>Kembali ke Mode Aplikasi</span>
+    </button>
+
+    <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-[60] pointer-events-none flex flex-col items-center gap-2 w-11/12 max-w-sm"></div>
+
+    <main id="app-shell" class="relative z-10 w-full max-w-[30rem] bg-white/55 backdrop-blur-xl sm:border-x border-white/70 flex flex-col overflow-hidden">
+
+        <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-pastel-sage via-pastel-gold to-pastel-rose z-20"></div>
+
+        <!-- Header -->
+        <header id="top-header" class="px-5 pt-5 pb-3 flex items-center justify-between relative z-10 border-b border-pastel-gold/15 bg-white/50 backdrop-blur-md">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-full bg-white/80 border border-pastel-gold/40 flex items-center justify-center shrink-0">
+                    <svg viewBox="0 0 56 36" class="w-6 h-4" fill="none" stroke="#B98F45" stroke-width="2.2"><circle cx="20" cy="20" r="12"/><circle cx="36" cy="20" r="12"/><path d="M28 2 L31 6 L28 10 L25 6 Z" fill="#B98F45" stroke="none"/></svg>
+                </div>
+                <div class="min-w-0">
+                    <span class="text-[10px] uppercase tracking-[0.2em] text-pastel-sage font-semibold block">Intimate Announcement</span>
+                    <h1 id="header-couple-name" class="font-serif text-sm font-semibold text-pastel-charcoal truncate">Raka & Nadia</h1>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="openInNewBrowserTab()" title="Buka Kartu di Tab Baru" class="w-10 h-10 flex items-center justify-center rounded-full bg-white/90 border border-pastel-gold/30 text-pastel-sage hover:bg-pastel-sageLight transition shadow-sm active:scale-95">
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Content -->
+        <div id="content-scroll-area" class="flex-1 overflow-y-auto overscroll-contain px-4 min-[380px]:px-5 py-4 relative z-10">
+
+            <!-- TAB 1 -->
+            <section id="tab-announcement" class="tab-panel active">
+                <div class="relative rounded-[2rem] bg-white/90 border border-pastel-gold/35 shadow-card overflow-hidden">
+                    <div class="absolute inset-2 rounded-[1.6rem] border border-pastel-gold/25 pointer-events-none z-10"></div>
+
+                    <!-- Arch header -->
+                    <div class="relative mx-4 mt-4 min-[380px]:mx-5 min-[380px]:mt-5 rounded-t-[11rem] rounded-b-2xl bg-gradient-to-b from-pastel-roseLight via-pastel-cream to-pastel-sageLight border border-pastel-gold/30 px-5 pt-9 pb-6 text-center overflow-hidden">
+                        <svg class="absolute -top-3 -left-3 w-24 h-24 opacity-70" viewBox="0 0 220 320" aria-hidden="true"><use href="#branch" transform="translate(0,0)"/></svg>
+                        <svg class="absolute -top-3 -right-3 w-24 h-24 opacity-70 -scale-x-100" viewBox="0 0 220 320" aria-hidden="true"><use href="#branch"/></svg>
+
+                        <div class="relative z-10 flex flex-col items-center">
+                            <div class="w-[72px] h-[72px] rounded-full bg-white border border-pastel-gold/50 shadow-sm flex flex-col items-center justify-center mb-3 animate-float">
+                                <svg viewBox="0 0 56 30" class="w-9 h-5 mb-0.5" fill="none" stroke="#B98F45" stroke-width="2"><circle cx="20" cy="18" r="10"/><circle cx="36" cy="18" r="10"/><path d="M28 1 L30.5 4.5 L28 8 L25.5 4.5 Z" fill="#B98F45" stroke="none"/></svg>
+                                <span id="monogram" class="font-script text-lg font-semibold gold-text leading-none">R & N</span>
+                            </div>
+
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 text-pastel-sage text-[10px] font-semibold tracking-[0.18em] uppercase mb-2">
+                                <span class="w-1.5 h-1.5 rounded-full bg-pastel-sage"></span>Pemberitahuan Pertunangan
+                            </span>
+                            <p class="font-script italic text-pastel-muted text-base">Engagement Announcement</p>
+                            <h2 id="card-couple-name" class="font-script text-[clamp(2rem,11vw,2.75rem)] font-semibold text-pastel-charcoal leading-none my-1.5">Raka & Nadia</h2>
+
+                            <div class="flex items-center gap-3 my-2">
+                                <span class="h-px w-10 bg-gradient-to-r from-transparent to-pastel-gold"></span>
+                                <i data-lucide="heart" class="w-3.5 h-3.5 text-pastel-rose fill-pastel-rose/40"></i>
+                                <span class="h-px w-10 bg-gradient-to-l from-transparent to-pastel-gold"></span>
+                            </div>
+                            <p id="card-event-date" class="text-[11px] font-medium tracking-[0.18em] uppercase text-pastel-gold">Desember 2026 • Lingkup Keluarga Inti</p>
+                        </div>
+                    </div>
+
+                    <!-- Message -->
+                    <div class="px-5 min-[380px]:px-7 pt-5 pb-2 relative z-20">
+                        <i data-lucide="quote" class="w-5 h-5 text-pastel-gold/50 mb-1.5"></i>
+                        <p id="announcement-quote-text" class="text-[clamp(13px,3.7vw,14.5px)] leading-relaxed text-pastel-charcoal text-justify">
+                            “Dear all, dengan segala kerendahan hati, kami ingin menyampaikan bahwa <span class="font-semibold text-pastel-sage">PERTUNANGAN</span> kami akan diadakan dalam lingkup yang sangat terbatas. Karena situasi ini, kami memohon pengertiannya jika tidak semua dari kalian bisa kami undang. Harap tetap mendoakan kebahagiaan kami, dan kami berharap bisa bertemu di kesempatan lainnya.”
+                        </p>
+                    </div>
+
+                    <div class="text-center px-6 pt-4 pb-7 relative z-20">
+                        <p class="text-[11px] text-pastel-muted mb-1">Dengan penuh rasa hormat & hangat,</p>
+                        <p id="card-signature" class="font-script italic text-xl font-semibold text-pastel-charcoal">Raka Pratama & Nadia Putri</p>
+                    </div>
+                </div>
+
+                <div id="action-cta-wrapper" class="mt-5 space-y-3">
+                    <button onclick="switchTab('wishes')" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-pastel-sage to-[#5C6E57] text-white font-medium text-sm shadow-lg shadow-pastel-sage/30 hover:opacity-95 transition flex items-center justify-center gap-2.5 group active:scale-[0.99]">
+                        <i data-lucide="message-circle-heart" class="w-4 h-4"></i>
+                        <span>Buka Detail & Kirim Doa Restu</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                    <button onclick="openInNewBrowserTab()" class="w-full py-3 px-4 rounded-2xl bg-white/80 border border-pastel-gold/30 text-pastel-charcoal text-xs font-medium hover:bg-pastel-goldLight/60 transition flex items-center justify-center gap-2 active:scale-[0.99]">
+                        <i data-lucide="external-link" class="w-3.5 h-3.5 text-pastel-gold"></i>
+                        <span>Buka Kartu Pemberitahuan di Tab Baru</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB 2 -->
+            <section id="tab-wishes" class="tab-panel">
+                <div class="mb-5">
+                    <span class="text-[10px] uppercase tracking-[0.2em] text-pastel-rose font-semibold">Warm Wishes & Prayers</span>
+                    <h2 class="font-script text-3xl font-semibold text-pastel-charcoal leading-tight">Kirim Doa & Ucapan</h2>
+                    <p class="text-xs text-pastel-muted mt-1 leading-relaxed">Meski terpisah jarak, untaian doa dan restu dari teman-teman sangat berarti bagi langkah awal kami.</p>
+                </div>
+
+                <form id="wish-form" onsubmit="handleWishSubmit(event)" class="bg-white/90 rounded-3xl p-5 border border-pastel-gold/25 shadow-sm space-y-3.5 mb-6">
+                    <div>
+                        <label for="sender-name" class="block text-xs font-medium text-pastel-charcoal mb-1">Nama Lengkap *</label>
+                        <input type="text" id="sender-name" required placeholder="Contoh: Dimas Saputra" class="w-full px-3.5 py-2.5 rounded-xl bg-pastel-cream border border-pastel-sand text-sm placeholder:text-pastel-muted/50 focus:outline-none focus:border-pastel-sage focus:bg-white transition">
+                    </div>
+                    <div>
+                        <label for="sender-relation" class="block text-xs font-medium text-pastel-charcoal mb-1">Hubungan / Asal</label>
+                        <input type="text" id="sender-relation" placeholder="Contoh: Teman Kuliah / Rekan Kerja" class="w-full px-3.5 py-2.5 rounded-xl bg-pastel-cream border border-pastel-sand text-sm placeholder:text-pastel-muted/50 focus:outline-none focus:border-pastel-sage focus:bg-white transition">
+                    </div>
+                    <div>
+                        <label for="sender-message" class="block text-xs font-medium text-pastel-charcoal mb-1">Doa & Ucapan Terbaik *</label>
+                        <textarea id="sender-message" rows="3" required placeholder="Tuliskan doa restu untuk kedua calon mempelai..." class="w-full px-3.5 py-2.5 rounded-xl bg-pastel-cream border border-pastel-sand text-sm placeholder:text-pastel-muted/50 focus:outline-none focus:border-pastel-sage focus:bg-white transition resize-none"></textarea>
+                    </div>
+                    <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-pastel-rose to-[#B3766F] text-white font-medium text-sm shadow-md shadow-pastel-rose/30 hover:opacity-95 transition flex items-center justify-center gap-2 active:scale-[0.99]">
+                        <i data-lucide="send" class="w-4 h-4"></i><span>Kirim Doa & Ucapan</span>
+                    </button>
+                </form>
+
+                <div class="flex items-center justify-between mb-3 px-1">
+                    <h3 class="font-script text-xl font-semibold text-pastel-charcoal flex items-center gap-2">
+                        <span>Untaian Doa Sahabat</span>
+                        <span id="wishes-count-badge" class="px-2 py-0.5 rounded-full bg-pastel-sageLight text-pastel-sage font-sans text-[11px] font-semibold">3</span>
+                    </h3>
+                    <span class="text-[11px] text-pastel-muted">Terbaru</span>
+                </div>
+                <div id="wishes-list" class="space-y-3"></div>
+            </section>
+
+            <!-- TAB 3 -->
+            <section id="tab-share" class="tab-panel">
+                <div class="mb-5">
+                    <span class="text-[10px] uppercase tracking-[0.2em] text-pastel-gold font-semibold">Share & Customize</span>
+                    <h2 class="font-script text-3xl font-semibold text-pastel-charcoal leading-tight">Bagikan & Simpan</h2>
+                    <p class="text-xs text-pastel-muted mt-1 leading-relaxed">Salin teks pemberitahuan untuk dibagikan ke grup WhatsApp atau buka tampilan kartu bersih.</p>
+                </div>
+
+                <div class="bg-white/90 rounded-3xl p-5 border border-pastel-gold/25 shadow-sm mb-4">
+                    <div class="flex items-center gap-2 mb-3">
+                        <div class="w-8 h-8 rounded-xl bg-pastel-sageLight text-pastel-sage flex items-center justify-center"><i data-lucide="copy" class="w-4 h-4"></i></div>
+                        <div>
+                            <h3 class="text-sm font-semibold text-pastel-charcoal">Teks Pemberitahuan</h3>
+                            <p class="text-[11px] text-pastel-muted">Siap tempel ke WhatsApp / Chat</p>
+                        </div>
+                    </div>
+                    <div id="copyable-preview-box" class="bg-pastel-cream rounded-2xl p-3.5 text-xs text-pastel-charcoal/90 leading-relaxed border border-pastel-sand mb-3.5 select-all"></div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button onclick="copyAnnouncementText()" class="py-3 px-4 rounded-xl bg-pastel-sage text-white text-xs font-medium hover:opacity-95 transition flex items-center justify-center gap-1.5 shadow-sm active:scale-95">
+                            <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i><span>Salin Teks</span>
+                        </button>
+                        <button onclick="shareToWhatsApp()" class="py-3 px-4 rounded-xl bg-[#25D366]/15 text-[#1B8A44] border border-[#25D366]/30 text-xs font-medium hover:bg-[#25D366]/25 transition flex items-center justify-center gap-1.5 active:scale-95">
+                            <i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>Kirim via WA</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white/90 rounded-3xl p-5 border border-pastel-gold/25 shadow-sm mb-4">
+                    <div class="flex items-center gap-2.5 mb-3">
+                        <div class="w-8 h-8 rounded-xl bg-pastel-roseLight text-pastel-rose flex items-center justify-center"><i data-lucide="image" class="w-4 h-4"></i></div>
+                        <div>
+                            <h3 class="text-sm font-semibold text-pastel-charcoal">Tampilan Kartu & Tab Baru</h3>
+                            <p class="text-[11px] text-pastel-muted">Untuk screenshot estetik atau jendela baru</p>
+                        </div>
+                    </div>
+                    <div class="space-y-2.5">
+                        <button onclick="toggleCleanMode(true)" class="w-full py-3 px-4 rounded-xl bg-pastel-cream border border-pastel-gold/30 text-pastel-charcoal text-xs font-medium hover:bg-pastel-goldLight/60 transition flex items-center justify-between">
+                            <span class="flex items-center gap-2"><i data-lucide="maximize-2" class="w-3.5 h-3.5 text-pastel-gold"></i><span>Mode Kartu Bersih (Siap Screenshot)</span></span>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-pastel-muted"></i>
+                        </button>
+                        <button onclick="openInNewBrowserTab()" class="w-full py-3 px-4 rounded-xl bg-pastel-cream border border-pastel-gold/30 text-pastel-charcoal text-xs font-medium hover:bg-pastel-goldLight/60 transition flex items-center justify-between">
+                            <span class="flex items-center gap-2"><i data-lucide="external-link" class="w-3.5 h-3.5 text-pastel-sage"></i><span>Buka Kartu di Tab Browser Baru</span></span>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-pastel-muted"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+
+        <!-- Bottom Nav -->
+        <nav id="bottom-nav" class="absolute bottom-0 left-0 right-0 bg-white/85 backdrop-blur-md border-t border-pastel-gold/20 px-4 py-2.5 shadow-nav z-20">
+            <div class="grid grid-cols-3 gap-1.5">
+                <button onclick="switchTab('announcement')" id="nav-btn-announcement" class="nav-tab-btn active flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition-all text-pastel-sage bg-pastel-sageLight/90 font-medium">
+                    <i data-lucide="mail-open" class="w-4 h-4 mb-1"></i><span class="text-[11px]">Pemberitahuan</span>
+                </button>
+                <button onclick="switchTab('wishes')" id="nav-btn-wishes" class="nav-tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition-all text-pastel-muted hover:text-pastel-charcoal hover:bg-pastel-cream">
+                    <div class="relative">
+                        <i data-lucide="heart-handshake" class="w-4 h-4 mb-1"></i>
+                        <span id="nav-wish-dot" class="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-pastel-rose"></span>
+                    </div>
+                    <span class="text-[11px]">Doa & Ucapan</span>
+                </button>
+                <button onclick="switchTab('share')" id="nav-btn-share" class="nav-tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition-all text-pastel-muted hover:text-pastel-charcoal hover:bg-pastel-cream">
+                    <i data-lucide="share-2" class="w-4 h-4 mb-1"></i><span class="text-[11px]">Bagikan</span>
+                </button>
+            </div>
+        </nav>
+    </main>
+
+
+    <script>
+        /* ===== SHARED BACKGROUND MARKUP (dipakai juga oleh tab baru) ===== */
+        function getBgMarkup() {
+            return `
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="leaf" d="M0 0 C-8 -8 -8 -22 0 -32 C8 -22 8 -8 0 0Z"/>
+    <g id="flower">
+      <g fill="#E3AAA2" fill-opacity=".75" stroke="#C48A83" stroke-opacity=".5" stroke-width=".6">
+        <ellipse cx="0" cy="-9" rx="5.5" ry="9"/>
+        <ellipse cx="0" cy="-9" rx="5.5" ry="9" transform="rotate(72)"/>
+        <ellipse cx="0" cy="-9" rx="5.5" ry="9" transform="rotate(144)"/>
+        <ellipse cx="0" cy="-9" rx="5.5" ry="9" transform="rotate(216)"/>
+        <ellipse cx="0" cy="-9" rx="5.5" ry="9" transform="rotate(288)"/>
+      </g>
+      <circle r="3.6" fill="#D8B46A"/><circle r="1.4" fill="#fff" fill-opacity=".7"/>
+    </g>
+    <g id="branch">
+      <path d="M10 310 C40 220 80 130 180 30" fill="none" stroke="#6F8269" stroke-opacity=".6" stroke-width="2.4" stroke-linecap="round"/>
+      <g fill="#7A9073" fill-opacity=".55">
+        <use href="#leaf" transform="translate(30,246) rotate(-55) scale(1.2)"/>
+        <use href="#leaf" transform="translate(32,242) rotate(40) scale(1.2)"/>
+        <use href="#leaf" transform="translate(56,188) rotate(-62) scale(1.15)"/>
+        <use href="#leaf" transform="translate(60,180) rotate(32) scale(1.15)"/>
+        <use href="#leaf" transform="translate(92,128) rotate(-58) scale(1.1)"/>
+        <use href="#leaf" transform="translate(98,120) rotate(36) scale(1.1)"/>
+        <use href="#leaf" transform="translate(136,76) rotate(-52)"/>
+        <use href="#leaf" transform="translate(142,70) rotate(42)"/>
+        <use href="#leaf" transform="translate(180,30) rotate(24)"/>
+      </g>
+      <use href="#flower" transform="translate(66,206) scale(1.15)"/>
+      <use href="#flower" transform="translate(112,112) scale(1.35)"/>
+      <use href="#flower" transform="translate(160,52) scale(.95)"/>
+      <circle cx="40" cy="262" r="3.2" fill="#D8B46A" fill-opacity=".8"/>
+      <circle cx="84" cy="160" r="2.6" fill="#D8B46A" fill-opacity=".8"/>
+    </g>
+  </defs>
+</svg>
+<svg class="bg-branch sway" viewBox="0 0 220 320" style="left:-14px;bottom:-14px;width:min(52vw,340px);transform-origin:0% 100%"><use href="#branch"/></svg>
+<svg class="bg-branch sway" viewBox="0 0 220 320" style="right:-14px;top:-14px;width:min(52vw,340px);transform:rotate(180deg);opacity:.9;transform-origin:50% 50%;animation-duration:11s;animation-delay:-4s"><use href="#branch"/></svg>
+<svg class="bg-branch sway" viewBox="0 0 220 320" style="left:-10px;top:-10px;width:min(30vw,190px);transform:scaleY(-1);opacity:.55;animation-duration:8s;animation-delay:-2s"><use href="#branch"/></svg>
+<svg class="bg-branch sway" viewBox="0 0 220 320" style="right:-10px;bottom:-10px;width:min(30vw,190px);transform:scaleX(-1);opacity:.55;animation-duration:10s;animation-delay:-6s"><use href="#branch"/></svg>
+<svg class="bg-branch drift" viewBox="0 0 56 36" fill="none" stroke="#B98F45" stroke-width="1.2" style="right:7%;top:44%;width:130px;opacity:.28"><circle cx="20" cy="22" r="12"/><circle cx="36" cy="22" r="12"/><path d="M28 3 L31 7 L28 11 L25 7 Z" fill="#B98F45" stroke="none"/></svg>
+<svg class="bg-branch drift" viewBox="0 0 56 36" fill="none" stroke="#B98F45" stroke-width="1.2" style="animation-delay:-3s;left:6%;top:18%;width:84px;opacity:.22;transform:rotate(-14deg)"><circle cx="20" cy="22" r="12"/><circle cx="36" cy="22" r="12"/><path d="M28 3 L31 7 L28 11 L25 7 Z" fill="#B98F45" stroke="none"/></svg>`;
+        }
+
+        /* ===== INIT ===== */
+        document.getElementById('bg-layer').insertAdjacentHTML('beforeend', getBgMarkup());
+
+        // Kelopak jatuh
+        (function spawnPetals() {
+            const wrap = document.getElementById('petals');
+            const small = window.innerWidth < 480;
+            for (let i = 0; i < (small ? 3 : 5); i++) {
+                const p = document.createElement('span');
+                p.className = 'petal';
+                p.style.left = (Math.random() * 100) + '%';
+                p.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
+                p.style.animationDuration = (12 + Math.random() * 14) + 's';
+                p.style.animationDelay = (-Math.random() * 20) + 's';
+                p.style.transform = 'scale(' + (0.7 + Math.random() * 0.8) + ')';
+                wrap.appendChild(p);
+            }
+        })();
+
+        // Daun jatuh melayang
+        (function spawnLeaves() {
+            const wrap = document.getElementById('petals');
+            const small = window.innerWidth < 480;
+            const variants = ['leaf-a', 'leaf-b', 'leaf-c'];
+            const count = small ? 4 : 6;
+            for (let i = 0; i < count; i++) {
+                const leaf = document.createElement('span');
+                leaf.className = 'leaf ' + variants[i % variants.length];
+                // "Kedalaman": daun kecil = jauh (lebih pelan & pudar), daun besar = dekat
+                const depth = Math.random();                 // 0 jauh … 1 dekat
+                const w = 11 + depth * 10;                   // 11–21px
+                leaf.style.width = w + 'px';
+                leaf.style.height = (w * 1.7) + 'px';
+                leaf.style.left = (4 + Math.random() * 92) + '%';
+                leaf.style.setProperty('--dx', (Math.random() * 110 - 55) + 'px');
+                leaf.style.setProperty('--op', (0.5 + depth * 0.4).toFixed(2));
+                const fallDur = 24 - depth * 7 + Math.random() * 5;   // 17–29 detik, pelan
+                leaf.style.animationDuration = fallDur + 's';
+                // sebar posisi awal merata supaya tidak jatuh bersamaan
+                leaf.style.animationDelay = (-(i / count) * fallDur - Math.random() * 3) + 's';
+                const inner = document.createElement('i');
+                inner.style.setProperty('--amp', (10 + Math.random() * 16).toFixed(1) + 'px');
+                inner.style.setProperty('--rot', (16 + Math.random() * 20).toFixed(1) + 'deg');
+                inner.style.animationDuration = (3.4 + Math.random() * 2.4) + 's';
+                inner.style.animationDelay = (-Math.random() * 5) + 's';
+                leaf.appendChild(inner);
+                wrap.appendChild(leaf);
+            }
+        })();
+
+        // Kilau bintang berkelip
+        (function spawnSparkles() {
+            const wrap = document.getElementById('petals');
+            const small = window.innerWidth < 480;
+            for (let i = 0; i < (small ? 6 : 10); i++) {
+                const s = document.createElement('span');
+                s.className = 'sparkle';
+                s.style.left = (Math.random() * 100) + '%';
+                s.style.top = (Math.random() * 100) + '%';
+                const size = 6 + Math.random() * 10;
+                s.style.width = s.style.height = size + 'px';
+                s.style.animationDuration = (3 + Math.random() * 4) + 's';
+                s.style.animationDelay = (-Math.random() * 6) + 's';
+                wrap.appendChild(s);
+            }
+        })();
+
+        lucide.createIcons();
+
+        const appState = {
+            shortNames: "Raka & Nadia",
+            fullNames: "Raka Pratama & Nadia Putri",
+            eventDate: "Desember 2026 • Lingkup Keluarga Inti",
+            exactMessage: "“Dear all, dengan segala kerendahan hati, kami ingin menyampaikan bahwa PERTUNANGAN kami akan diadakan dalam lingkup yang sangat terbatas. Karena situasi ini, kami memohon pengertiannya jika tidak semua dari kalian bisa kami undang. Harap tetap mendoakan kebahagiaan kami, dan kami berharap bisa bertemu di kesempatan lainnya.”",
+            slug: "",
+            wishes: []
+        };
+
+        /* ===== SUPABASE ===== */
+        const SUPABASE_URL = "https://avdpfpvmjqqjcalpbjrq.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_zmiaqxMQuBojsPXbQx8Q1A_8WoDMUmx";
+        const sb = (window.supabase && window.supabase.createClient)
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+        const AVATAR_THEMES = ["bg-pastel-sageLight text-pastel-sage", "bg-pastel-roseLight text-pastel-rose", "bg-pastel-goldLight text-pastel-gold"];
+
+        function timeAgo(iso) {
+            const diff = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+            if (diff < 60) return "Baru saja";
+            if (diff < 3600) return Math.floor(diff / 60) + " menit lalu";
+            if (diff < 86400) return Math.floor(diff / 3600) + " jam lalu";
+            if (diff < 86400 * 30) return Math.floor(diff / 86400) + " hari lalu";
+            return new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        function mapWish(r) {
+            return { id: r.id, name: r.name, relation: r.relation, message: r.message,
+                     avatarBg: r.avatar_bg, createdAt: r.created_at, time: timeAgo(r.created_at) };
+        }
+
+        function applyAnnouncementToUI() {
+            document.getElementById('header-couple-name').textContent = appState.shortNames;
+            document.getElementById('card-couple-name').textContent = appState.shortNames;
+            document.getElementById('card-signature').textContent = appState.fullNames;
+            document.getElementById('card-event-date').textContent = appState.eventDate;
+            document.getElementById('monogram').textContent = getMonogram(appState.shortNames);
+            refreshShareText();
+        }
+
+        async function loadAnnouncement() {
+            if (!sb) return;
+            const { data, error } = await sb.from('announcement').select('*').eq('id', 1).maybeSingle();
+            if (error || !data) return;
+            appState.shortNames = data.short_names;
+            appState.fullNames = data.full_names;
+            appState.eventDate = data.event_date;
+            appState.exactMessage = data.message;
+            appState.slug = data.slug || '';
+            applyAnnouncementToUI();
+            if (typeof routeBySlug === 'function') routeBySlug();
+        }
+
+        async function loadWishes() {
+            if (!sb) { renderWishes(); return; }
+            const { data, error } = await sb.from('wishes').select('*')
+                .eq('is_visible', true).order('created_at', { ascending: false }).limit(200);
+            if (error) { showToast("Gagal memuat doa. Coba muat ulang halaman."); renderWishes(); return; }
+            appState.wishes = data.map(mapWish);
+            renderWishes();
+        }
+
+        function subscribeWishes() {
+            if (!sb) return;
+            sb.channel('wishes-live')
+              .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'wishes' }, payload => {
+                  if (appState.wishes.some(w => w.id === payload.new.id)) return;
+                  appState.wishes.unshift(mapWish(payload.new));
+                  renderWishes();
+              })
+              .subscribe();
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function getMonogram(names) {
+            const parts = names.split('&').map(s => s.trim()).filter(Boolean);
+            if (parts.length >= 2) return parts[0][0].toUpperCase() + ' & ' + parts[1][0].toUpperCase();
+            return names.trim().slice(0, 1).toUpperCase();
+        }
+
+        function renderWishes() {
+            const listEl = document.getElementById('wishes-list');
+            document.getElementById('wishes-count-badge').textContent = appState.wishes.length;
+            listEl.innerHTML = appState.wishes.map(wish => {
+                const initials = wish.name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
+                return `
+                    <article class="bg-white/90 rounded-2xl p-4 border border-pastel-gold/20 shadow-sm transition-all hover:border-pastel-gold/40">
+                        <div class="flex items-start gap-3">
+                            <div class="w-9 h-9 rounded-full ${wish.avatarBg} flex items-center justify-center font-serif font-semibold text-xs shrink-0 mt-0.5">${escapeHTML(initials)}</div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between gap-2">
+                                    <h4 class="text-xs font-semibold text-pastel-charcoal truncate">${escapeHTML(wish.name)}</h4>
+                                    <span class="text-[10px] text-pastel-muted shrink-0">${escapeHTML(wish.time)}</span>
+                                </div>
+                                ${wish.relation ? `<span class="inline-block text-[10px] text-pastel-sage font-medium mb-1.5">${escapeHTML(wish.relation)}</span>` : ''}
+                                <p class="text-xs text-pastel-charcoal/85 leading-relaxed">${escapeHTML(wish.message)}</p>
+                            </div>
+                        </div>
+                    </article>`;
+            }).join('');
+        }
+
+        /* ===== LINK BAGIKAN ===== */
+        // Link tamu mengikuti nama pasangan: https://<domain>/<slug>  (slug dibuat otomatis oleh database)
+        // PUBLIC_BASE_URL: isi bila halaman ini dibuka dari tempat lain (mis. admin.html dari komputer),
+        // contoh "https://tunangan.em2studio.online/". Kosongkan di index.html: otomatis memakai domain yang sedang dibuka.
+        const PUBLIC_BASE_URL = "";
+        const IS_ADMIN_PAGE = false;
+        function getBasePath() {
+            if (location.hostname.endsWith('.github.io')) {
+                const seg = location.pathname.split('/')[1];
+                return seg ? '/' + seg + '/' : '/';
+            }
+            return '/';
+        }
+        function getShareUrl() {
+            const slug = appState.slug || '';
+            if (PUBLIC_BASE_URL) return PUBLIC_BASE_URL.replace(/\/?$/, '/') + slug;
+            if (!IS_ADMIN_PAGE && /^https?:$/.test(location.protocol)) return location.origin + getBasePath() + slug;
+            return "";
+        }
+        function buildShareText() {
+            const url = getShareUrl();
+            return appState.exactMessage + "\n\n— " + appState.fullNames + (url ? "\n\n" + url : "");
+        }
+
+        /* ===== ROUTING BERDASARKAN NAMA (SLUG) ===== */
+        function showNotFound() {
+            document.body.insertAdjacentHTML('beforeend', '<div style="position:fixed;inset:0;z-index:100;background:#FCF8F3;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:Poppins,sans-serif;color:#2E312E"><div><h2 style="font-family:\'Cormorant Garamond\',serif;font-size:1.8rem;font-weight:600;margin:0 0 8px">Halaman tidak ditemukan</h2><p style="font-size:13px;color:#6E736E;margin:0">Tautan ini tidak valid atau sudah berubah. Mohon minta tautan terbaru dari pengundang.</p></div></div>');
+        }
+        function routeBySlug() {
+            if (!appState.slug || !/^https?:$/.test(location.protocol)) return;
+            const base = getBasePath();
+            let rest = location.pathname.startsWith(base) ? location.pathname.slice(base.length) : location.pathname.replace(/^\//, '');
+            try { rest = decodeURIComponent(rest); } catch (e) {}
+            rest = rest.replace(/\/+$/, '').replace(/\.html$/, '');
+            if (rest === '' || rest === 'index') {
+                history.replaceState(null, '', base + appState.slug + location.search + location.hash);
+            } else if (rest !== appState.slug) {
+                showNotFound();
+            }
+        }
+
+        function refreshShareText() {
+            document.getElementById('copyable-preview-box').textContent = buildShareText();
+            document.getElementById('copyable-preview-box').style.whiteSpace = 'pre-line';
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            const targetPanel = document.getElementById(`tab-${tabName}`);
+            if (targetPanel) targetPanel.classList.add('active');
+
+            document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+                btn.classList.remove('active', 'text-pastel-sage', 'bg-pastel-sageLight/90', 'font-medium');
+                btn.classList.add('text-pastel-muted');
+            });
+            const activeBtn = document.getElementById(`nav-btn-${tabName}`);
+            if (activeBtn) {
+                activeBtn.classList.add('active', 'text-pastel-sage', 'bg-pastel-sageLight/90', 'font-medium');
+                activeBtn.classList.remove('text-pastel-muted');
+            }
+            if (tabName === 'wishes') document.getElementById('nav-wish-dot').classList.add('hidden');
+
+            const scrollArea = document.getElementById('content-scroll-area');
+            if (scrollArea) scrollArea.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        let wishSending = false;
+        async function handleWishSubmit(event) {
+            event.preventDefault();
+            if (wishSending) return;
+            const nameInput = document.getElementById('sender-name');
+            const relationInput = document.getElementById('sender-relation');
+            const messageInput = document.getElementById('sender-message');
+            const name = nameInput.value.trim().slice(0, 80);
+            const relation = relationInput.value.trim().slice(0, 80);
+            const message = messageInput.value.trim().slice(0, 600);
+            if (!name || !message) return;
+            if (!sb) { showToast("Koneksi database tidak tersedia."); return; }
+
+            wishSending = true;
+            const btn = event.target.querySelector('button[type="submit"]');
+            if (btn) btn.disabled = true;
+
+            const { data, error } = await sb.from('wishes').insert({
+                name, relation: relation || null, message,
+                avatar_bg: AVATAR_THEMES[Math.floor(Math.random() * AVATAR_THEMES.length)]
+            }).select().single();
+
+            wishSending = false;
+            if (btn) btn.disabled = false;
+
+            if (error) { showToast("Gagal mengirim doa. Silakan coba lagi."); return; }
+            if (!appState.wishes.some(w => w.id === data.id)) {
+                appState.wishes.unshift(mapWish(data));
+                renderWishes();
+            }
+            nameInput.value = ''; relationInput.value = ''; messageInput.value = '';
+            showToast("Terima kasih! Doa & ucapan Anda telah ditambahkan.");
+        }
+
+        function copyAnnouncementText() {
+            const text = buildShareText();
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text)
+                    .then(() => showToast("Teks pemberitahuan berhasil disalin!"))
+                    .catch(() => fallbackCopy(text));
+            } else {
+                fallbackCopy(text);
+            }
+        }
+        function fallbackCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); showToast("Teks pemberitahuan berhasil disalin!"); }
+            catch (e) { showToast("Gagal menyalin teks. Silakan salin secara manual."); }
+            document.body.removeChild(ta);
+        }
+
+        function shareToWhatsApp() {
+            const text = encodeURIComponent(buildShareText());
+            window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
+        }
+
+        function toggleCleanMode(enable) {
+            if (enable) {
+                switchTab('announcement');
+                document.body.classList.add('clean-card-mode');
+                showToast("Mode Kartu Bersih aktif. Siap untuk di-screenshot!");
+            } else {
+                document.body.classList.remove('clean-card-mode');
+            }
+        }
+
+        function openInNewBrowserTab() {
+            const html = `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pemberitahuan Pertunangan - ${escapeHTML(appState.shortNames)}</title>
+<script src="https://cdn.tailwindcss.com"><\/script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  body{font-family:'Poppins',sans-serif;margin:0;color:#2E312E}
+  .script{font-family:'Cormorant Garamond',serif}
+  #bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:radial-gradient(60% 50% at 15% 10%,rgba(255,255,255,.85),transparent 70%),radial-gradient(55% 45% at 90% 85%,rgba(231,237,228,.95),transparent 70%),linear-gradient(160deg,#FDF6F0 0%,#F7E4DF 48%,#E6EDE2 100%)}
+  .bg-branch{position:absolute;pointer-events:none}
+  .gold{background:linear-gradient(120deg,#9C7432,#D8B46A 45%,#9C7432);-webkit-background-clip:text;background-clip:text;color:transparent}
+</style>
+</head>
+<body>
+<div id="bg">${getBgMarkup()}</div>
+<div class="relative z-10 min-h-screen flex items-center justify-center p-4 sm:p-8">
+  <div class="w-full max-w-md bg-white/90 rounded-[2rem] border border-[#B98F45]/35 shadow-2xl overflow-hidden relative">
+    <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#6F8269] via-[#B98F45] to-[#C48A83]"></div>
+    <div class="mx-5 mt-6 rounded-t-[11rem] rounded-b-2xl bg-gradient-to-b from-[#F9EAE7] via-[#FCF8F3] to-[#E8EFE6] border border-[#B98F45]/30 px-5 pt-9 pb-6 text-center">
+      <div class="mx-auto w-[72px] h-[72px] rounded-full bg-white border border-[#B98F45]/50 flex flex-col items-center justify-center mb-3">
+        <svg viewBox="0 0 56 30" width="36" height="20" fill="none" stroke="#B98F45" stroke-width="2"><circle cx="20" cy="18" r="10"/><circle cx="36" cy="18" r="10"/><path d="M28 1 L30.5 4.5 L28 8 L25.5 4.5 Z" fill="#B98F45" stroke="none"/></svg>
+        <span class="script gold text-lg font-semibold leading-none">${escapeHTML(getMonogram(appState.shortNames))}</span>
+      </div>
+      <span class="inline-block px-3 py-1 rounded-full bg-white/80 text-[#6F8269] text-[10px] font-semibold tracking-[.18em] uppercase mb-2">Pemberitahuan Pertunangan</span>
+      <p class="script italic text-[#6E736E] text-base">Engagement Announcement</p>
+      <h1 class="script text-[2.6rem] font-semibold leading-none my-1.5">${escapeHTML(appState.shortNames)}</h1>
+      <div class="flex items-center justify-center gap-3 my-2"><span class="h-px w-10 bg-[#B98F45]/60"></span><span class="text-[#C48A83] text-xs">♥</span><span class="h-px w-10 bg-[#B98F45]/60"></span></div>
+      <p class="text-[11px] font-medium tracking-[.18em] uppercase text-[#B98F45]">${escapeHTML(appState.eventDate)}</p>
+    </div>
+    <div class="px-7 pt-5 pb-2">
+      <p class="text-sm leading-relaxed text-justify">“Dear all, dengan segala kerendahan hati, kami ingin menyampaikan bahwa <span class="font-semibold text-[#6F8269]">PERTUNANGAN</span> kami akan diadakan dalam lingkup yang sangat terbatas. Karena situasi ini, kami memohon pengertiannya jika tidak semua dari kalian bisa kami undang. Harap tetap mendoakan kebahagiaan kami, dan kami berharap bisa bertemu di kesempatan lainnya.”</p>
+    </div>
+    <div class="text-center px-6 pt-4 pb-6">
+      <p class="text-xs text-[#6E736E] mb-1">Dengan penuh rasa hormat & hangat,</p>
+      <p class="script italic text-xl font-semibold">${escapeHTML(appState.fullNames)}</p>
+      <button onclick="window.close()" class="mt-5 px-5 py-2 rounded-full bg-[#2E312E] text-white text-xs font-medium hover:opacity-90 transition">Tutup Tab Ini</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>`;
+            const blob = new Blob([html], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const win = window.open(url, '_blank');
+            if (!win) {
+                showToast("Pop-up diblokir browser. Mengaktifkan Mode Kartu Bersih...");
+                toggleCleanMode(true);
+            } else {
+                showToast("Kartu pemberitahuan dibuka di tab baru!");
+            }
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = "bg-pastel-charcoal text-white px-4 py-2.5 rounded-full text-xs font-medium shadow-xl flex items-center gap-2 border border-pastel-gold/30 transition-all duration-300 opacity-0 -translate-y-2";
+            toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-pastel-gold shrink-0"></span><span>${escapeHTML(message)}</span>`;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('opacity-0', '-translate-y-2'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        let appStarted = false;
+        function startApp() {
+            if (appStarted) return;
+            appStarted = true;
+            renderWishes();
+            refreshShareText();
+            lucide.createIcons();
+            loadAnnouncement();
+            loadWishes();
+            subscribeWishes();
+        }
+        window.addEventListener('DOMContentLoaded', startApp);
+        // Jika DOM sudah siap sebelum listener terpasang
+        if (document.readyState !== 'loading') startApp();
+    </script>
+</body>
+</html>

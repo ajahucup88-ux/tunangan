@@ -587,6 +587,7 @@
             fullNames: "Raka Pratama & Nadia Putri",
             eventDate: "Desember 2026 • Lingkup Keluarga Inti",
             exactMessage: "“Dear all, dengan segala kerendahan hati, kami ingin menyampaikan bahwa PERTUNANGAN kami akan diadakan dalam lingkup yang sangat terbatas. Karena situasi ini, kami memohon pengertiannya jika tidak semua dari kalian bisa kami undang. Harap tetap mendoakan kebahagiaan kami, dan kami berharap bisa bertemu di kesempatan lainnya.”",
+            slug: "",
             wishes: []
         };
 
@@ -628,7 +629,9 @@
             appState.fullNames = data.full_names;
             appState.eventDate = data.event_date;
             appState.exactMessage = data.message;
+            appState.slug = data.slug || '';
             applyAnnouncementToUI();
+            if (typeof routeBySlug === 'function') routeBySlug();
         }
 
         async function loadWishes() {
@@ -686,17 +689,44 @@
         }
 
         /* ===== LINK BAGIKAN ===== */
-        // Isi dengan alamat final halaman tamu bila ingin link tetap (mis. "https://domain-kamu.com/").
-        // Jika dikosongkan, otomatis memakai alamat halaman yang sedang dibuka (saat sudah online).
-        const SHARE_URL = "";
+        // Link tamu mengikuti nama pasangan: https://<domain>/<slug>  (slug dibuat otomatis oleh database)
+        // PUBLIC_BASE_URL: isi bila halaman ini dibuka dari tempat lain (mis. admin.html dari komputer),
+        // contoh "https://tunangan.em2studio.online/". Kosongkan di index.html: otomatis memakai domain yang sedang dibuka.
+        const PUBLIC_BASE_URL = "";
+        const IS_ADMIN_PAGE = false;
+        function getBasePath() {
+            if (location.hostname.endsWith('.github.io')) {
+                const seg = location.pathname.split('/')[1];
+                return seg ? '/' + seg + '/' : '/';
+            }
+            return '/';
+        }
         function getShareUrl() {
-            if (SHARE_URL) return SHARE_URL;
-            if (/^https?:$/.test(location.protocol)) return location.origin + location.pathname.replace(/admin\.html$/, '');
+            const slug = appState.slug || '';
+            if (PUBLIC_BASE_URL) return PUBLIC_BASE_URL.replace(/\/?$/, '/') + slug;
+            if (!IS_ADMIN_PAGE && /^https?:$/.test(location.protocol)) return location.origin + getBasePath() + slug;
             return "";
         }
         function buildShareText() {
             const url = getShareUrl();
             return appState.exactMessage + "\n\n— " + appState.fullNames + (url ? "\n\n" + url : "");
+        }
+
+        /* ===== ROUTING BERDASARKAN NAMA (SLUG) ===== */
+        function showNotFound() {
+            document.body.insertAdjacentHTML('beforeend', '<div style="position:fixed;inset:0;z-index:100;background:#FCF8F3;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:Poppins,sans-serif;color:#2E312E"><div><h2 style="font-family:\'Cormorant Garamond\',serif;font-size:1.8rem;font-weight:600;margin:0 0 8px">Halaman tidak ditemukan</h2><p style="font-size:13px;color:#6E736E;margin:0">Tautan ini tidak valid atau sudah berubah. Mohon minta tautan terbaru dari pengundang.</p></div></div>');
+        }
+        function routeBySlug() {
+            if (!appState.slug || !/^https?:$/.test(location.protocol)) return;
+            const base = getBasePath();
+            let rest = location.pathname.startsWith(base) ? location.pathname.slice(base.length) : location.pathname.replace(/^\//, '');
+            try { rest = decodeURIComponent(rest); } catch (e) {}
+            rest = rest.replace(/\/+$/, '').replace(/\.html$/, '');
+            if (rest === '' || rest === 'index') {
+                history.replaceState(null, '', base + appState.slug + location.search + location.hash);
+            } else if (rest !== appState.slug) {
+                showNotFound();
+            }
         }
 
         function refreshShareText() {

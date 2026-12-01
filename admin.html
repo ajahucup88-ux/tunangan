@@ -72,7 +72,7 @@
             inset: 0 !important;
             z-index: 1000 !important;
             display: flex !important;
-            background: #263C2E !important;
+            background: #1B2D21 !important;
             backdrop-filter: none !important;
         }
 
@@ -266,6 +266,108 @@
         }
         @media (max-width: 340px) {
             #header-couple-name { max-width: 7.5rem; }
+        }
+
+        /* ===== LOGIN ADMIN: undangan pertunangan ===== */
+        #login-overlay, #login-overlay *, #login-overlay *::before, #login-overlay *::after { box-sizing: border-box; }
+        #login-overlay .hidden { display: none !important; }
+        #login-overlay { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; align-items: flex-start; justify-content: center; }
+        #login-overlay .lg-stage { position: relative; isolation: isolate; width: 100%; min-height: 100%; display: flex; align-items: center; justify-content: center; padding: max(1.5rem, env(safe-area-inset-top)) 1.25rem max(1.5rem, env(safe-area-inset-bottom)); }
+        #login-overlay .lg-glow {
+            position: absolute; inset: 0; z-index: -2;
+            background:
+                radial-gradient(70% 50% at 50% 0%, rgba(212,175,98,.22), transparent 70%),
+                radial-gradient(60% 45% at 100% 100%, rgba(101,122,105,.35), transparent 70%),
+                radial-gradient(50% 40% at 0% 90%, rgba(101,122,105,.25), transparent 70%),
+                linear-gradient(180deg, #223627 0%, #1B2D21 100%);
+        }
+        #login-overlay .lg-branch { position: absolute; z-index: -1; pointer-events: none; opacity: .55; }
+        #login-overlay .lg-branch use { color: inherit; }
+        #login-overlay .lg-dust { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+        #login-overlay .lg-dust i {
+            position: absolute; bottom: -12px; width: 3px; height: 3px; border-radius: 50%;
+            background: #E6C985; box-shadow: 0 0 8px 2px rgba(230,201,133,.55); opacity: 0;
+            animation: lgRise linear infinite;
+        }
+        @keyframes lgRise {
+            0% { transform: translate3d(0,0,0); opacity: 0; }
+            15% { opacity: .9; }
+            100% { transform: translate3d(var(--dx,0), -105vh, 0); opacity: 0; }
+        }
+
+        /* Lengkungan undangan */
+        #login-overlay .lg-arch {
+            position: relative; width: 100%; max-width: 24rem;
+            border-radius: 12rem 12rem 1.75rem 1.75rem;
+            background: linear-gradient(180deg, #FBFCFA 0%, #F2F6F2 100%);
+            padding: 2.75rem 1.75rem 1.75rem;
+            box-shadow: 0 40px 80px -24px rgba(0,0,0,.55), 0 0 0 1px rgba(212,175,98,.55), 0 0 0 7px rgba(27,45,33,1), 0 0 0 8px rgba(212,175,98,.45);
+            animation: lgArch .9s cubic-bezier(.16,1,.3,1) both;
+        }
+        @keyframes lgArch { from { opacity: 0; transform: translateY(26px) scale(.97); } to { opacity: 1; transform: none; } }
+        #login-overlay .lg-arch::before {
+            content: ""; position: absolute; inset: 9px; border-radius: calc(12rem - 9px) calc(12rem - 9px) 1.25rem 1.25rem;
+            border: 1px solid rgba(212,175,98,.4); pointer-events: none;
+        }
+
+        /* Emblem cincin: bertaut saat memeriksa akun */
+        #login-overlay .lg-rings { width: 5.5rem; height: auto; display: block; margin: 0 auto .35rem; overflow: visible; }
+        #login-overlay .lg-ring { transform-box: fill-box; transform-origin: center; transition: transform .6s cubic-bezier(.16,1,.3,1); }
+        #login-overlay .lg-ring-l { animation: lgRingL 5s ease-in-out infinite; }
+        #login-overlay .lg-ring-r { animation: lgRingR 5s ease-in-out infinite; }
+        @keyframes lgRingL { 0%,100% { transform: translateX(-3px); } 50% { transform: translateX(1px); } }
+        @keyframes lgRingR { 0%,100% { transform: translateX(3px); } 50% { transform: translateX(-1px); } }
+        #login-overlay .lg-arch.is-checking .lg-ring-l { animation: lgSpinL 1.4s linear infinite; }
+        #login-overlay .lg-arch.is-checking .lg-ring-r { animation: lgSpinR 1.4s linear infinite; }
+        @keyframes lgSpinL { to { transform: translateX(1px) rotate(360deg); } }
+        @keyframes lgSpinR { to { transform: translateX(-1px) rotate(-360deg); } }
+        #login-overlay .lg-gem { transform-box: fill-box; transform-origin: center; animation: lgGem 3.2s ease-in-out infinite; }
+        @keyframes lgGem { 0%,100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(212,175,98,0)); } 50% { transform: scale(1.18); filter: drop-shadow(0 0 5px rgba(212,175,98,.9)); } }
+
+        /* Kolom isian bergaris bawah */
+        #login-overlay .lg-field { position: relative; }
+        #login-overlay .lg-field input {
+            width: 100%; background: transparent; border: 0; border-bottom: 1px solid #C9D6CB; border-radius: 0;
+            padding: 1.45rem 2.5rem .5rem 0; font-size: 15px; color: #263C2E; outline: none; transition: border-color .25s;
+        }
+        #login-overlay .lg-field label {
+            position: absolute; left: 0; top: 1.05rem; font-size: 14px; color: #667369; pointer-events: none;
+            transform-origin: left top; transition: transform .25s cubic-bezier(.16,1,.3,1), color .25s;
+        }
+        #login-overlay .lg-field input:focus + label,
+        #login-overlay .lg-field input:not(:placeholder-shown) + label { transform: translateY(-.8rem) scale(.8); color: #A98A45; }
+        #login-overlay .lg-field::after {
+            content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: linear-gradient(90deg, #A98A45, #D4AF62, #A98A45);
+            transform: scaleX(0); transform-origin: left; transition: transform .4s cubic-bezier(.16,1,.3,1);
+        }
+        #login-overlay .lg-field:focus-within::after { transform: scaleX(1); }
+        #login-overlay .lg-field input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #F5F8F5 inset; -webkit-text-fill-color: #263C2E; }
+        #login-overlay .lg-eye {
+            position: absolute; right: 0; bottom: .3rem; width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center;
+            border-radius: 999px; color: #667369; background: transparent; border: 0;
+        }
+        #login-overlay .lg-eye:hover { color: #263C2E; background: rgba(101,122,105,.1); transform: none; }
+
+        #login-overlay .lg-submit {
+            position: relative; width: 100%; min-height: 3rem; border-radius: 999px; border: 0; cursor: pointer; overflow: hidden;
+            font-size: 14px; font-weight: 500; letter-spacing: .02em; color: #1B2D21;
+            background: linear-gradient(120deg, #C9A455 0%, #E6C985 50%, #C9A455 100%); background-size: 200% 100%;
+            box-shadow: 0 10px 24px -10px rgba(169,138,69,.9), inset 0 1px 0 rgba(255,255,255,.5);
+            transition: background-position .6s ease, box-shadow .25s, opacity .2s, transform .2s;
+        }
+        #login-overlay .lg-submit:hover { background-position: 100% 0; }
+        #login-overlay .lg-submit:disabled { opacity: .7; cursor: progress; }
+        #login-overlay .lg-error {
+            display: flex; gap: .5rem; align-items: flex-start; padding: .6rem .8rem; border-radius: .9rem;
+            background: #FCEFEC; border: 1px solid #F0C9C2; color: #9B2C1F; font-size: 12px; line-height: 1.45;
+        }
+        #login-overlay .lg-error.hidden { display: none; }
+        #login-overlay :is(input, button):focus-visible { outline: 2px solid #D4AF62; outline-offset: 3px; border-radius: 999px; }
+        #login-overlay .lg-field input:focus-visible { outline: none; }
+        @media (max-height: 700px) { #login-overlay .lg-arch { padding-top: 2.25rem; } #login-overlay .lg-rings { width: 4.25rem; } }
+        @media (prefers-reduced-motion: reduce) {
+            #login-overlay *, #login-overlay *::before, #login-overlay *::after { animation: none !important; transition: none !important; }
+            #login-overlay .lg-dust { display: none; }
         }
 
         /* ===== CLEAN CARD MODE ===== */
@@ -1061,25 +1163,84 @@
         if (document.readyState !== 'loading') startApp();
     </script>
     <!-- ===== ADMIN LOGIN ===== -->
-    <div id="login-overlay" class="fixed inset-0 z-[70] flex items-center justify-center p-5 bg-pastel-charcoal/50 backdrop-blur-md">
-        <div class="flex w-full max-w-sm flex-col items-center gap-5">
-            <img src="icons/icon-512.png" alt="Logo Pemberitahuan Pertunangan" class="-translate-y-2 h-36 w-36 rounded-[2rem] object-cover shadow-xl ring-2 ring-pastel-gold">
-            <form id="login-form" class="w-full bg-white rounded-3xl p-6 border border-pastel-gold/30 shadow-2xl space-y-3.5">
-                <div>
-                    <span class="text-[10px] uppercase tracking-widest text-pastel-gold font-semibold">Khusus Admin</span>
-                    <h3 class="font-script text-2xl font-semibold text-pastel-charcoal leading-tight">Masuk Admin</h3>
+    <div id="login-overlay" class="fixed inset-0 z-[70] flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="login-title">
+        <div class="lg-stage">
+            <div class="lg-glow" aria-hidden="true"></div>
+
+            <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+                <defs>
+                    <path id="lgLeaf" d="M0 0 C-8 -8 -8 -22 0 -32 C8 -22 8 -8 0 0Z"/>
+                    <g id="lgBloom">
+                        <g fill="#C9D6CB" fill-opacity=".8">
+                            <ellipse cx="0" cy="-9" rx="5.5" ry="9"/>
+                            <ellipse cx="0" cy="-9" rx="5.5" ry="9" transform="rotate(72)"/>
+                            <ellipse cx="0" cy="-9" rx="5.5" ry="9" transform="rotate(144)"/>
+                            <ellipse cx="0" cy="-9" rx="5.5" ry="9" transform="rotate(216)"/>
+                            <ellipse cx="0" cy="-9" rx="5.5" ry="9" transform="rotate(288)"/>
+                        </g>
+                        <circle r="3.6" fill="#D4AF62"/>
+                    </g>
+                    <g id="lgBranch">
+                        <path d="M10 310 C40 220 80 130 180 30" fill="none" stroke="#9DB3A1" stroke-width="2.2" stroke-linecap="round"/>
+                        <g fill="#7F9A85">
+                            <use href="#lgLeaf" transform="translate(30,246) rotate(-55) scale(1.2)"/>
+                            <use href="#lgLeaf" transform="translate(32,242) rotate(40) scale(1.2)"/>
+                            <use href="#lgLeaf" transform="translate(56,188) rotate(-62) scale(1.15)"/>
+                            <use href="#lgLeaf" transform="translate(60,180) rotate(32) scale(1.15)"/>
+                            <use href="#lgLeaf" transform="translate(92,128) rotate(-58) scale(1.1)"/>
+                            <use href="#lgLeaf" transform="translate(98,120) rotate(36) scale(1.1)"/>
+                            <use href="#lgLeaf" transform="translate(136,76) rotate(-52)"/>
+                            <use href="#lgLeaf" transform="translate(142,70) rotate(42)"/>
+                            <use href="#lgLeaf" transform="translate(180,30) rotate(24)"/>
+                        </g>
+                        <use href="#lgBloom" transform="translate(66,206) scale(1.1)"/>
+                        <use href="#lgBloom" transform="translate(112,112) scale(1.3)"/>
+                        <use href="#lgBloom" transform="translate(160,52) scale(.9)"/>
+                    </g>
+                </defs>
+            </svg>
+            <svg class="lg-branch" viewBox="0 0 220 320" style="left:-30px;bottom:-24px;width:min(58vw,300px)" aria-hidden="true"><use href="#lgBranch"/></svg>
+            <svg class="lg-branch" viewBox="0 0 220 320" style="right:-34px;top:-26px;width:min(58vw,300px);transform:rotate(180deg)" aria-hidden="true"><use href="#lgBranch"/></svg>
+            <div class="lg-dust" id="login-dust" aria-hidden="true"></div>
+
+            <div class="lg-arch" id="login-arch">
+                <svg class="lg-rings" viewBox="0 0 76 44" fill="none" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="lgGold" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#A98A45"/><stop offset=".5" stop-color="#E6C985"/><stop offset="1" stop-color="#A98A45"/>
+                        </linearGradient>
+                    </defs>
+                    <circle class="lg-ring lg-ring-l" cx="27" cy="26" r="15" stroke="url(#lgGold)" stroke-width="2.6"/>
+                    <circle class="lg-ring lg-ring-r" cx="49" cy="26" r="15" stroke="url(#lgGold)" stroke-width="2.6"/>
+                    <path class="lg-gem" d="M38 1 L42.5 6.5 L38 12 L33.5 6.5 Z" fill="#D4AF62"/>
+                </svg>
+
+                <div class="text-center mb-6 relative">
+                    <h3 id="login-title" class="font-script text-[2rem] font-semibold text-pastel-charcoal leading-[1.05]">Login</h3>
+                    <p class="mt-2 text-[12.5px] leading-relaxed text-pastel-muted max-w-[17rem] mx-auto">Masuk untuk mengelola kartu pemberitahuan dan membaca doa dari para tamu.</p>
                 </div>
-                <div>
-                    <label for="login-email" class="block text-xs font-medium text-pastel-charcoal mb-1">Email</label>
-                    <input type="email" id="login-email" required autocomplete="username" class="w-full px-3.5 py-2.5 rounded-xl bg-pastel-cream border border-pastel-sand text-sm focus:outline-none focus:border-pastel-gold">
-                </div>
-                <div>
-                    <label for="login-password" class="block text-xs font-medium text-pastel-charcoal mb-1">Password</label>
-                    <input type="password" id="login-password" required autocomplete="current-password" class="w-full px-3.5 py-2.5 rounded-xl bg-pastel-cream border border-pastel-sand text-sm focus:outline-none focus:border-pastel-gold">
-                </div>
-                <p id="login-error" class="text-xs text-red-600 hidden"></p>
-                <button type="submit" id="login-btn" class="w-full py-3 rounded-xl bg-pastel-sage text-white text-sm font-medium hover:opacity-95 transition">Masuk</button>
-            </form>
+
+                <form id="login-form" class="relative space-y-5">
+                    <div class="lg-field">
+                        <input type="email" id="login-email" required autocomplete="username" inputmode="email" placeholder=" " autocapitalize="none" spellcheck="false">
+                        <label for="login-email">Email</label>
+                    </div>
+                    <div class="lg-field">
+                        <input type="password" id="login-password" required autocomplete="current-password" placeholder=" ">
+                        <label for="login-password">Kata sandi</label>
+                        <button type="button" class="lg-eye" id="login-eye" aria-label="Tampilkan kata sandi" aria-pressed="false">
+                            <svg id="eye-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <svg id="eye-off" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.9 5.2A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A16.6 16.6 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m2 2 20 20"/></svg>
+                        </button>
+                    </div>
+
+                    <p id="login-error" class="lg-error hidden" role="alert" aria-live="polite"></p>
+
+                    <button type="submit" id="login-btn" class="lg-submit">Masuk</button>
+                </form>
+
+                <p class="relative mt-5 text-center text-[11px] text-pastel-muted/80">Halaman ini hanya untuk pengantin dan pengelola kartu.</p>
+            </div>
         </div>
     </div>
 
@@ -1310,17 +1471,52 @@
             const err = document.getElementById('login-error');
             const btn = document.getElementById('login-btn');
             err.classList.add('hidden'); btn.disabled = true; btn.textContent = 'Memeriksa...';
+            document.getElementById('login-arch').classList.add('is-checking');
             const { error } = await sb.auth.signInWithPassword({
                 email: document.getElementById('login-email').value.trim(),
                 password: document.getElementById('login-password').value
             });
             btn.disabled = false; btn.textContent = 'Masuk';
-            if (error) { err.textContent = 'Email atau password salah.'; err.classList.remove('hidden'); return; }
+            document.getElementById('login-arch').classList.remove('is-checking');
+            if (error) { err.textContent = 'Email atau kata sandi belum cocok. Periksa lagi lalu coba masuk.'; err.classList.remove('hidden'); return; }
             document.getElementById('login-password').value = '';
             enterAdminIfAllowed();
         });
 
         enterAdminIfAllowed();
+    </script>
+
+    <script>
+        /* ===== LOGIN: dekorasi & tombol lihat kata sandi ===== */
+        (function loginExtras() {
+            const dust = document.getElementById('login-dust');
+            if (dust) {
+                const n = window.innerWidth < 480 ? 12 : 20;
+                for (let i = 0; i < n; i++) {
+                    const d = document.createElement('i');
+                    d.style.left = (Math.random() * 100) + '%';
+                    d.style.setProperty('--dx', (Math.random() * 60 - 30) + 'px');
+                    d.style.animationDuration = (9 + Math.random() * 10) + 's';
+                    d.style.animationDelay = (-Math.random() * 18) + 's';
+                    const s = 2 + Math.random() * 3;
+                    d.style.width = d.style.height = s + 'px';
+                    dust.appendChild(d);
+                }
+            }
+            const eye = document.getElementById('login-eye');
+            const pw = document.getElementById('login-password');
+            if (eye && pw) {
+                eye.addEventListener('click', () => {
+                    const show = pw.type === 'password';
+                    pw.type = show ? 'text' : 'password';
+                    eye.setAttribute('aria-pressed', String(show));
+                    eye.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+                    document.getElementById('eye-on').classList.toggle('hidden', show);
+                    document.getElementById('eye-off').classList.toggle('hidden', !show);
+                    pw.focus();
+                });
+            }
+        })();
     </script>
 
     <script>

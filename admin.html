@@ -826,12 +826,12 @@
         }
 
         function applyAnnouncementToUI() {
-            document.getElementById('header-couple-name').textContent = appState.shortNames;
+            document.getElementById('header-couple-name').textContent = appState.fullNames;
             document.getElementById('card-couple-name').textContent = appState.shortNames;
             document.getElementById('card-signature').textContent = appState.fullNames;
             document.getElementById('card-event-date').textContent = appState.eventDate;
             document.getElementById('announcement-quote-text').textContent = appState.exactMessage;
-            document.getElementById('monogram').textContent = getMonogram(appState.shortNames);
+            document.getElementById('monogram').textContent = getMonogram(appState.fullNames);
             applyAnnouncementPhoto();
             refreshShareText();
         }
@@ -890,10 +890,10 @@
             return div.innerHTML;
         }
 
-        function getMonogram(names) {
-            const parts = names.split('&').map(s => s.trim()).filter(Boolean);
+        function getMonogram(fullNames) {
+            const parts = fullNames.trim().split(/\s*&\s*|\s+dan\s+/i).filter(Boolean);
             if (parts.length >= 2) return parts[0][0].toUpperCase() + ' & ' + parts[1][0].toUpperCase();
-            return names.trim().slice(0, 1).toUpperCase();
+            return fullNames.trim().slice(0, 1).toUpperCase();
         }
 
         function renderWishes() {

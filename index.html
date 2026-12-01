@@ -313,7 +313,7 @@
         .inv-rule span { height: 1px; width: 2.75rem; background: linear-gradient(90deg, transparent, #819787); }
         .inv-rule i { color: #5C6E57; fill: rgba(92,110,87,.4); }
         .inv-rule span:last-child { transform: scaleX(-1); }
-        .inv-message { font-family: 'Poppins', sans-serif; font-weight: 400; font-size: clamp(13px, 3.7vw, 14.5px); line-height: 1.625; color: #263C2E; text-wrap: pretty; white-space: pre-line; }
+        .inv-message { font-family: 'Poppins', sans-serif; font-weight: 600; font-size: clamp(13px, 3.7vw, 14.5px); line-height: 1.8; color: #263C2E; text-wrap: pretty; white-space: pre-line; }
         .inv-sign { margin-top: 1.5rem; }
         .inv-sign small { display: block; font-size: .72rem; color: #667369; margin-bottom: .2rem; }
         .inv-sign strong { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 1.45rem; color: #263C2E; }
@@ -758,7 +758,7 @@
         async function loadWishes() {
             if (!sb) { renderWishes(); return; }
             const { data, error } = await sb.from('wishes').select('*')
-                .eq('is_visible', true).order('created_at', { ascending: false }).limit(200);
+                .order('created_at', { ascending: false }).limit(200);
             if (error) { showToast("Gagal memuat doa. Coba muat ulang halaman."); renderWishes(); return; }
             appState.wishes = data.map(mapWish);
             renderWishes();
@@ -768,7 +768,6 @@
             if (!sb) return;
             sb.channel('wishes-live')
               .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'wishes' }, payload => {
-                  if (payload.new.is_visible === false) return;
                   if (appState.wishes.some(w => w.id === payload.new.id)) return;
                   appState.wishes.unshift(mapWish(payload.new));
                   renderWishes();
@@ -827,8 +826,16 @@
             }
             return '/';
         }
+        function slugifyFullNames(fullNames) {
+            return fullNames
+                .normalize('NFD')
+                .replace(/\p{M}/gu, '')
+                .toLowerCase()
+                .replace(/[^\p{L}\p{N}]+/gu, '-')
+                .replace(/^-|-$/g, '');
+        }
         function getShareUrl() {
-            const slug = appState.slug || '';
+            const slug = slugifyFullNames(appState.fullNames) || appState.slug || '';
             if (PUBLIC_BASE_URL) return PUBLIC_BASE_URL.replace(/\/?$/, '/') + slug;
             if (!IS_ADMIN_PAGE && /^https?:$/.test(location.protocol)) return location.origin + getBasePath() + slug;
             return "";
@@ -862,9 +869,10 @@
                 return;
             }
             if (!appState.slug) return;
+            const fullNameSlug = slugifyFullNames(appState.fullNames);
             if (rest === '' || rest === 'index') {
-                history.replaceState(null, '', base + appState.slug + location.search + location.hash);
-            } else if (rest !== appState.slug) {
+                history.replaceState(null, '', base + (fullNameSlug || appState.slug) + location.search + location.hash);
+            } else if (rest !== appState.slug && rest !== fullNameSlug) {
                 showNotFound();
             }
         }

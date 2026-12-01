@@ -1,6 +1,6 @@
 /* Service worker — Pemberitahuan Pertunangan
    Ubah VERSION setiap kali index.html diperbarui agar cache lama dibersihkan. */
-const VERSION = 'v1';
+const VERSION = 'v3';
 const SHELL = 'shell-' + VERSION;
 const RUNTIME = 'runtime-' + VERSION;
 const SHELL_FILES = ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];

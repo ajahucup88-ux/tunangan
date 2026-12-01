@@ -403,6 +403,10 @@
             #login-overlay .lg-dust { display: none; }
         }
 
+        #announcement-card .animate-float > svg { stroke: #657A69; }
+        #announcement-card #card-event-date { color: #5C6E57; }
+        #announcement-card .text-pastel-muted { color: #5C6E57; }
+
         /* ===== CLEAN CARD MODE ===== */
         body.clean-card-mode #top-header,
         body.clean-card-mode #bottom-nav,
@@ -453,18 +457,18 @@
 
             <!-- TAB 1 -->
             <section id="tab-announcement" class="tab-panel active">
-                <div id="announcement-card" class="relative isolate rounded-[2rem] bg-white/70 border border-pastel-gold/35 shadow-card overflow-hidden">
-                    <img id="announcement-photo-background" class="absolute inset-0 z-0 h-full w-full object-cover opacity-40 pointer-events-none hidden" alt="">
-                    <div class="absolute inset-0 z-0 bg-white/55 pointer-events-none"></div>
-                    <div class="absolute inset-2 rounded-[1.6rem] border border-pastel-gold/25 pointer-events-none z-20"></div>
+                <div id="announcement-card" class="relative isolate rounded-[2rem] bg-[#EAF1EB] border border-pastel-sage/45 shadow-card overflow-hidden">
+                    <img id="announcement-photo-background" class="absolute inset-0 z-0 h-full w-full object-cover opacity-30 pointer-events-none hidden" alt="">
+                    <div class="absolute inset-0 z-0 bg-[#EAF1EB]/55 pointer-events-none"></div>
+                    <div class="absolute inset-2 rounded-[1.6rem] border border-pastel-sage/30 pointer-events-none z-20"></div>
 
                     <!-- Arch header -->
-                    <div class="relative z-10 mx-4 mt-4 min-[380px]:mx-5 min-[380px]:mt-5 rounded-t-[11rem] rounded-b-2xl bg-gradient-to-b from-pastel-roseLight/85 via-pastel-cream/85 to-pastel-sageLight/85 border border-pastel-gold/30 px-5 pt-9 pb-6 text-center overflow-hidden">
+                    <div class="relative z-10 mx-4 mt-4 min-[380px]:mx-5 min-[380px]:mt-5 rounded-t-[11rem] rounded-b-2xl bg-gradient-to-b from-[#F5F8F5]/95 via-[#EDF3EE]/95 to-[#E3ECE4]/95 border border-pastel-sage/35 px-5 pt-9 pb-6 text-center overflow-hidden">
                         <svg class="absolute -top-3 -left-3 w-24 h-24 opacity-70" viewBox="0 0 220 320" aria-hidden="true"><use href="#branch" transform="translate(0,0)"/></svg>
                         <svg class="absolute -top-3 -right-3 w-24 h-24 opacity-70 -scale-x-100" viewBox="0 0 220 320" aria-hidden="true"><use href="#branch"/></svg>
 
                         <div class="relative z-10 flex flex-col items-center">
-                            <div class="w-[72px] h-[72px] rounded-full bg-white border border-pastel-gold/50 shadow-sm flex flex-col items-center justify-center mb-3 animate-float">
+                            <div class="w-[72px] h-[72px] rounded-full bg-white border border-pastel-sage/40 shadow-sm flex flex-col items-center justify-center mb-3 animate-float">
                                 <svg viewBox="0 0 56 30" class="w-9 h-5 mb-0.5" fill="none" stroke="#D4AF62" stroke-width="2"><circle cx="20" cy="18" r="10"/><circle cx="36" cy="18" r="10"/><path d="M28 1 L30.5 4.5 L28 8 L25.5 4.5 Z" fill="#D4AF62" stroke="none"/></svg>
                                 <span id="monogram" class="font-script text-lg font-semibold gold-text leading-none">R & N</span>
                             </div>
@@ -473,17 +477,17 @@
                             <h2 id="card-couple-name" class="font-script text-[clamp(2rem,11vw,2.75rem)] font-semibold text-pastel-charcoal leading-none my-1.5">Raka & Nadia</h2>
 
                             <div class="flex items-center gap-3 my-2">
-                                <span class="h-px w-10 bg-gradient-to-r from-transparent to-pastel-gold"></span>
-                                <i data-lucide="heart" class="w-3.5 h-3.5 text-pastel-rose fill-pastel-rose/40"></i>
-                                <span class="h-px w-10 bg-gradient-to-l from-transparent to-pastel-gold"></span>
+                                <span class="h-px w-10 bg-gradient-to-r from-transparent to-pastel-sage"></span>
+                                <i data-lucide="heart" class="w-3.5 h-3.5 text-pastel-sage fill-pastel-sage/40"></i>
+                                <span class="h-px w-10 bg-gradient-to-l from-transparent to-pastel-sage"></span>
                             </div>
-                            <p id="card-event-date" class="text-[11px] font-medium tracking-[0.18em] uppercase text-pastel-gold">Desember 2026 • Lingkup Keluarga Inti</p>
+                            <p id="card-event-date" class="text-[11px] font-medium tracking-[0.18em] uppercase text-pastel-sage">Desember 2026 • Lingkup Keluarga Inti</p>
                         </div>
                     </div>
 
                     <!-- Message -->
                     <div class="px-5 min-[380px]:px-7 pt-5 pb-2 relative z-20">
-                        <i data-lucide="quote" class="w-5 h-5 text-pastel-gold/50 mb-1.5"></i>
+                        <i data-lucide="quote" class="w-5 h-5 text-pastel-sage/70 mb-1.5"></i>
                         <p id="announcement-quote-text" class="whitespace-pre-line text-[clamp(13px,3.7vw,14.5px)] leading-relaxed text-pastel-charcoal text-justify">
                             “Dear all, dengan segala kerendahan hati, kami ingin menyampaikan bahwa <span class="font-semibold text-pastel-sage">PERTUNANGAN</span> kami akan diadakan dalam lingkup yang sangat terbatas. Karena situasi ini, kami memohon pengertiannya jika tidak semua dari kalian bisa kami undang. Harap tetap mendoakan kebahagiaan kami, dan kami berharap bisa bertemu di kesempatan lainnya.”
                         </p>

@@ -286,26 +286,28 @@
         .inv {
             position: relative; isolation: isolate; overflow: hidden;
             border-radius: 12rem 12rem 1.75rem 1.75rem;
-            background: linear-gradient(180deg, #FBFCFA 0%, #F2F6F2 100%);
-            box-shadow: 0 40px 80px -24px rgba(0,0,0,.55), 0 0 0 1px rgba(212,175,98,.55), 0 0 0 7px #1B2D21, 0 0 0 8px rgba(212,175,98,.45);
+            background: linear-gradient(180deg, #F5F8F5 0%, #E6EEE7 100%);
+            box-shadow: 0 40px 80px -24px rgba(0,0,0,.4), 0 0 0 1px rgba(101,122,105,.45), 0 0 0 7px #1B2D21, 0 0 0 8px rgba(101,122,105,.4);
             margin: 8px 8px 0;
             animation: lgArch .9s cubic-bezier(.16,1,.3,1) both;
         }
         @keyframes lgArch { from { opacity: 0; transform: translateY(26px) scale(.97); } to { opacity: 1; transform: none; } }
         .inv-frame {
             position: absolute; inset: 9px; z-index: 5; pointer-events: none;
-            border-radius: calc(12rem - 9px) calc(12rem - 9px) 1.25rem 1.25rem; border: 1px solid rgba(212,175,98,.4);
+            border-radius: calc(12rem - 9px) calc(12rem - 9px) 1.25rem 1.25rem; border: 1px solid rgba(101,122,105,.4);
         }
         .inv-body { position: relative; z-index: 10; padding: 2.75rem 1.75rem 2rem; text-align: center; }
         .inv-emblem {
             width: 4.75rem; height: 4.75rem; margin: 0 auto .9rem; border-radius: 999px; background: #fff;
-            border: 1px solid rgba(212,175,98,.55); display: flex; flex-direction: column; align-items: center; justify-content: center;
+            border: 1px solid rgba(101,122,105,.4); display: flex; flex-direction: column; align-items: center; justify-content: center;
         }
+        .inv-emblem svg { stroke: #657A69; }
         .inv-kicker { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.05rem; color: #657A69; line-height: 1.2; }
         .inv-names { font-family: 'Cormorant Garamond', serif; font-weight: 600; color: #263C2E; line-height: 1; margin: .35rem 0 .1rem; font-size: clamp(2.1rem, 11vw, 2.8rem); overflow-wrap: anywhere; text-wrap: balance; }
-        .inv-date { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.05rem; color: #A98A45; }
+        .inv-date { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.05rem; color: #5C6E57; }
         .inv-rule { display: flex; align-items: center; justify-content: center; gap: .75rem; margin: .8rem 0 1rem; }
-        .inv-rule span { height: 1px; width: 2.75rem; background: linear-gradient(90deg, transparent, #D4AF62); }
+        .inv-rule span { height: 1px; width: 2.75rem; background: linear-gradient(90deg, transparent, #819787); }
+        .inv-rule i { color: #5C6E57; fill: rgba(92,110,87,.4); }
         .inv-rule span:last-child { transform: scaleX(-1); }
         .inv-message { font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: clamp(1.08rem, 4.6vw, 1.25rem); line-height: 1.7; color: #263C2E; text-wrap: pretty; white-space: pre-line; }
         .inv-sign { margin-top: 1.5rem; }

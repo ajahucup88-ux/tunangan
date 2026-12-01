@@ -583,7 +583,7 @@
                             <p class="text-[11px] text-pastel-muted">Pilih penerima dari kontak ponsel</p>
                         </div>
                     </div>
-                    <p class="text-[11px] text-pastel-muted leading-relaxed mb-3">Pilih beberapa kontak langsung dari pemilih kontak ponsel. Setelah selesai, buka chat WhatsApp satu per satu dan tekan Kirim. Untuk melampirkan foto di ponsel, gunakan tombol Bagikan foto + link dan pilih WhatsApp dari menu berbagi. Pesan massal hanya menyertakan tautan. Status berubah saat chat dibuka, bukan saat pesan terkirim.</p>
+                    <p class="text-[11px] text-pastel-muted leading-relaxed mb-3">Pilih beberapa kontak dari ponsel. Pada setiap nama, tekan Bagikan foto + link, pilih WhatsApp lalu pilih kontak yang sama dan tekan Kirim. Jika perangkat tidak mendukung lampiran langsung, foto diunduh dan chat kontak dibuka agar foto bisa dilampirkan manual. Status hanya menandai chat/menu berbagi dibuka, bukan bukti pesan terkirim.</p>
                     <div class="flex gap-2">
                         <button type="button" onclick="pickWhatsAppContacts()" class="flex-1 min-h-11 px-4 rounded-xl bg-pastel-sage text-white text-xs font-medium hover:opacity-95 transition flex items-center justify-center gap-2">
                             <i data-lucide="contact-round" class="w-4 h-4"></i><span>Pilih Kontak HP</span>
@@ -846,6 +846,45 @@
             return sb.storage.from('announcement-photos').getPublicUrl(path).data.publicUrl;
         }
 
+        async function createEngagementSharePhoto(sourceBlob) {
+            const imageUrl = URL.createObjectURL(sourceBlob);
+            try {
+                const image = new Image();
+                image.src = imageUrl;
+                await image.decode();
+
+                const scale = Math.min(1, 1800 / Math.max(image.naturalWidth, image.naturalHeight));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.round(image.naturalWidth * scale);
+                canvas.height = Math.round(image.naturalHeight * scale);
+                const context = canvas.getContext('2d');
+                if (!context) throw new Error('Tidak dapat menyiapkan gambar untuk dibagikan.');
+                context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+                const bandHeight = Math.max(72, Math.round(canvas.height * 0.17));
+                const gradient = context.createLinearGradient(0, canvas.height - bandHeight, 0, canvas.height);
+                gradient.addColorStop(0, 'rgba(27, 45, 33, 0)');
+                gradient.addColorStop(1, 'rgba(27, 45, 33, 0.82)');
+                context.fillStyle = gradient;
+                context.fillRect(0, canvas.height - bandHeight, canvas.width, bandHeight);
+
+                const fontSize = Math.max(24, Math.min(canvas.width * 0.09, bandHeight * 0.48, 76));
+                context.font = `600 ${fontSize}px Georgia, serif`;
+                context.textAlign = 'center';
+                context.textBaseline = 'middle';
+                context.fillStyle = '#fffdf6';
+                context.shadowColor = 'rgba(0, 0, 0, 0.25)';
+                context.shadowBlur = 4;
+                context.fillText('Engagement', canvas.width / 2, canvas.height - bandHeight / 2, canvas.width * 0.88);
+
+                const stampedBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+                if (!stampedBlob) throw new Error('Gagal membuat foto berlabel.');
+                return new File([stampedBlob], 'engagement.jpg', { type: 'image/jpeg' });
+            } finally {
+                URL.revokeObjectURL(imageUrl);
+            }
+        }
+
         function setWhatsAppShareButton(ready, label = 'Bagikan foto + link') {
             const button = document.getElementById('whatsapp-share-button');
             if (!button) return;
@@ -875,8 +914,7 @@
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const blob = await response.blob();
                 if (!blob.type.startsWith('image/')) throw new Error('Berkas bukan gambar.');
-                const extension = blob.type.split('/')[1].replace('jpeg', 'jpg');
-                const file = new File([blob], `engagement.${extension}`, { type: blob.type });
+                const file = await createEngagementSharePhoto(blob);
                 if (appState.photoPath === photoPath) {
                     whatsAppSharePhoto = file;
                     setWhatsAppShareButton(true);
@@ -993,7 +1031,8 @@
             return "";
         }
         function buildShareText() {
-            return `Engagement ${appState.fullNames}`;
+            const url = getShareUrl();
+            return `Engagement ${appState.fullNames}${url ? `\n${url}` : ''}`;
         }
 
         function refreshShareText() {
@@ -1124,7 +1163,7 @@
             const openedCount = whatsAppRecipients.filter(({ chatOpenedAt }) => chatOpenedAt).length;
             count.textContent = !whatsAppRecipients.length
                 ? 'Belum ada kontak dipilih.'
-                : `${whatsAppRecipients.length} kontak dipilih; ${openedCount} chat sudah dibuka. Tekan Kirim di WhatsApp untuk mengirim.`;
+                : `${whatsAppRecipients.length} kontak dipilih; ${openedCount} chat/menu berbagi sudah dibuka. Status bukan konfirmasi pesan terkirim.`;
             clearButton.classList.toggle('hidden', !whatsAppRecipients.length);
             list.replaceChildren();
 
@@ -1152,27 +1191,12 @@
                 const actions = document.createElement('div');
                 actions.className = 'flex shrink-0 items-center gap-2';
 
-                const openChat = document.createElement('a');
-                openChat.href = `https://wa.me/${phone}?text=${encodeURIComponent(buildShareText())}`;
-                openChat.target = '_blank';
-                openChat.rel = 'noopener noreferrer';
+                const openChat = document.createElement('button');
+                openChat.type = 'button';
                 openChat.className = 'shrink-0 rounded-lg bg-[#25D366]/15 px-3 py-2 text-[11px] font-medium text-[#1B6B3A] hover:bg-[#25D366]/25 transition';
-                openChat.textContent = chatOpened ? 'Buka Lagi' : 'Buka WhatsApp';
-                openChat.setAttribute('aria-label', `Buka chat WhatsApp untuk ${name}`);
-                openChat.addEventListener('click', async () => {
-                    if (chatOpenedAt || !sb) return;
-                    const openedAt = new Date().toISOString();
-                    const { error } = await sb.from('whatsapp_recipients')
-                        .update({ chat_opened_at: openedAt })
-                        .eq('id', id);
-                    if (error) {
-                        showToast(`Chat dibuka, tetapi status gagal disimpan: ${error.message}`);
-                        return;
-                    }
-                    const recipient = whatsAppRecipients.find(item => item.id === id);
-                    if (recipient) recipient.chatOpenedAt = openedAt;
-                    renderWhatsAppRecipients();
-                });
+                openChat.textContent = chatOpened ? 'Bagikan Lagi' : 'Bagikan foto + link';
+                openChat.setAttribute('aria-label', `Bagikan foto dan tautan untuk ${name} melalui WhatsApp`);
+                openChat.addEventListener('click', () => shareWhatsAppWithRecipient(id, name, phone));
 
                 const removeContact = document.createElement('button');
                 removeContact.type = 'button';
@@ -1185,6 +1209,62 @@
                 row.append(details, actions);
                 list.appendChild(row);
             });
+        }
+
+        async function markWhatsAppRecipientOpened(id, name) {
+            const recipient = whatsAppRecipients.find(item => item.id === id);
+            if (!recipient || recipient.chatOpenedAt) return;
+            const openedAt = new Date().toISOString();
+            const { error } = await sb.from('whatsapp_recipients')
+                .update({ chat_opened_at: openedAt })
+                .eq('id', id);
+            if (error) {
+                showToast(`Berbagi dibuka untuk ${name}, tetapi status gagal disimpan: ${error.message}`);
+                return;
+            }
+            recipient.chatOpenedAt = openedAt;
+            renderWhatsAppRecipients();
+        }
+
+        function shareWhatsAppWithRecipient(id, name, phone) {
+            const text = buildShareText();
+            const shareData = whatsAppSharePhoto
+                ? { files: [whatsAppSharePhoto], title: 'Engagement', text }
+                : null;
+            const canSharePhoto = shareData && typeof navigator.share === 'function'
+                && typeof navigator.canShare === 'function' && navigator.canShare(shareData);
+
+            if (canSharePhoto) {
+                try {
+                    navigator.share(shareData).then(() => {
+                        void markWhatsAppRecipientOpened(id, name);
+                    }).catch(error => {
+                        if (error.name !== 'AbortError') {
+                            showToast(`Gagal membagikan foto: ${error.message || 'silakan coba lagi.'}`);
+                        }
+                    });
+                } catch (error) {
+                    showToast(`Gagal membuka menu berbagi: ${error.message || 'silakan coba lagi.'}`);
+                }
+                return;
+            }
+
+            if (appState.photoPath && !whatsAppSharePhoto) {
+                showToast(`Foto belum siap dibagikan${whatsAppSharePhotoError ? `: ${whatsAppSharePhotoError}` : '.'}`);
+                return;
+            }
+
+            if (whatsAppSharePhoto) {
+                const downloadUrl = URL.createObjectURL(whatsAppSharePhoto);
+                const downloadLink = document.createElement('a');
+                downloadLink.href = downloadUrl;
+                downloadLink.download = whatsAppSharePhoto.name;
+                downloadLink.click();
+                setTimeout(() => URL.revokeObjectURL(downloadUrl), 60_000);
+                showToast(`Foto diunduh. Lampirkan ke chat ${name} setelah WhatsApp terbuka.`);
+            }
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+            void markWhatsAppRecipientOpened(id, name);
         }
 
         async function pickWhatsAppContacts() {

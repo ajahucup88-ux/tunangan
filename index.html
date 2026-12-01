@@ -6,7 +6,14 @@
     <meta name="theme-color" content="#1B2D21">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Pertunangan">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <title>Pemberitahuan Pertunangan - Intimate Engagement</title>
+        <meta name="description" content="Pemberitahuan pertunangan dalam lingkup keluarga inti. Mohon doa restunya.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Pemberitahuan Pertunangan">
+    <meta property="og:description" content="Dengan segala kerendahan hati, kami menyampaikan kabar pertunangan kami. Mohon doa restunya.">
+    <meta property="og:locale" content="id_ID">
     <meta name="robots" content="noindex, nofollow">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -530,7 +537,16 @@
                         </button>
                     </div>
                 </div>
+
+                <div id="install-card" class="paper mt-4">
+                    <h3 class="font-script text-[1.4rem] font-semibold leading-none">Pasang di HP</h3>
+                    <p class="text-[12px] text-[#667369] mt-1 mb-3">Simpan sebagai aplikasi di layar utama.</p>
+                    <button onclick="installApp()" class="gold-btn !min-h-[2.9rem] !text-[13px]">
+                        <i data-lucide="download" class="w-4 h-4"></i><span>Pasang aplikasi</span>
+                    </button>
+                </div>
             </section>
+
         </div>
 
         <!-- Navigasi bawah -->
@@ -675,6 +691,7 @@
             eventDate: "Desember 2026 • Lingkup Keluarga Inti",
             exactMessage: "“Dear all, dengan segala kerendahan hati, kami ingin menyampaikan bahwa PERTUNANGAN kami akan diadakan dalam lingkup yang sangat terbatas. Karena situasi ini, kami memohon pengertiannya jika tidak semua dari kalian bisa kami undang. Harap tetap mendoakan kebahagiaan kami, dan kami berharap bisa bertemu di kesempatan lainnya.”",
             photoPath: "",
+            slug: "",
             wishes: []
         };
 
@@ -733,7 +750,9 @@
             appState.eventDate = data.event_date;
             appState.exactMessage = data.message;
             appState.photoPath = data.photo_path || '';
+            appState.slug = data.slug || '';
             applyAnnouncementToUI();
+            if (typeof routeBySlug === 'function') routeBySlug();
         }
 
         async function loadWishes() {
@@ -794,8 +813,64 @@
             }).join('');
         }
 
+        /* ===== LINK BAGIKAN ===== */
+        // Link tamu mengikuti nama pasangan: https://<domain>/<slug>  (slug dibuat otomatis oleh database)
+        // PUBLIC_BASE_URL: isi bila halaman ini dibuka dari tempat lain (mis. admin.html dari komputer),
+        // contoh "https://tunangan.em2studio.online/". Kosongkan di index.html: otomatis memakai domain yang sedang dibuka.
+        const PUBLIC_BASE_URL = "";
+        const IS_ADMIN_PAGE = false;
+        function getBasePath() {
+            if (location.hostname.endsWith('.github.io')) {
+                const seg = location.pathname.split('/')[1];
+                return seg ? '/' + seg + '/' : '/';
+            }
+            return '/';
+        }
+        function getShareUrl() {
+            const slug = appState.slug || '';
+            if (PUBLIC_BASE_URL) return PUBLIC_BASE_URL.replace(/\/?$/, '/') + slug;
+            if (!IS_ADMIN_PAGE && /^https?:$/.test(location.protocol)) return location.origin + getBasePath() + slug;
+            return "";
+        }
+        function buildShareText() {
+            const url = getShareUrl();
+            return appState.exactMessage + "\n\n— " + appState.fullNames + (url ? "\n\n" + url : "");
+        }
+
+        /* ===== ROUTING BERDASARKAN NAMA (SLUG) ===== */
+        function showNotFound() {
+            if (document.getElementById('not-found-overlay')) return;
+            document.body.insertAdjacentHTML('beforeend', `
+<div id="not-found-overlay" role="alert" style="position:fixed;inset:0;z-index:100;overflow-y:auto;background:radial-gradient(70% 50% at 50% 0%,rgba(212,175,98,.22),transparent 70%),linear-gradient(180deg,#223627 0%,#1B2D21 100%);display:flex;align-items:center;justify-content:center;padding:24px;font-family:Poppins,sans-serif">
+  <div style="width:100%;max-width:22rem;text-align:center;border-radius:11rem 11rem 1.75rem 1.75rem;background:linear-gradient(180deg,#FBFCFA,#F2F6F2);padding:3rem 1.75rem 2rem;box-shadow:0 40px 80px -24px rgba(0,0,0,.55),0 0 0 1px rgba(212,175,98,.55),0 0 0 7px #1B2D21,0 0 0 8px rgba(212,175,98,.45);color:#263C2E">
+    <svg viewBox="0 0 76 44" width="72" fill="none" stroke="#C9A455" stroke-width="2.6" aria-hidden="true" style="display:block;margin:0 auto .5rem"><circle cx="27" cy="26" r="15"/><circle cx="49" cy="26" r="15" transform="translate(6 0)"/><path d="M38 1 L42.5 6.5 L38 12 L33.5 6.5 Z" fill="#D4AF62" stroke="none"/></svg>
+    <h2 style="font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:600;line-height:1.05;margin:0 0 .6rem">Kartu tidak ditemukan</h2>
+    <p style="font-size:13px;line-height:1.6;color:#667369;margin:0 auto 1.4rem;max-width:17rem">Tautan ini tidak valid atau sudah berubah. Minta tautan terbaru dari pengundang.</p>
+    <a href="${getBasePath()}" style="display:flex;align-items:center;justify-content:center;min-height:3rem;border-radius:999px;font-size:14px;font-weight:500;color:#1B2D21;text-decoration:none;background:linear-gradient(120deg,#C9A455,#E6C985,#C9A455);box-shadow:0 10px 24px -10px rgba(169,138,69,.9)">Ke halaman utama</a>
+  </div>
+</div>`);
+        }
+        function routeBySlug() {
+            if (!/^https?:$/.test(location.protocol)) return;
+            const base = getBasePath();
+            let rest = location.pathname.startsWith(base) ? location.pathname.slice(base.length) : location.pathname.replace(/^\//, '');
+            try { rest = decodeURIComponent(rest); } catch (e) {}
+            rest = rest.replace(/\/+$/, '').replace(/\.html$/, '');
+            if (rest === 'admin') {
+                location.replace(base + 'admin.html' + location.search + location.hash);
+                return;
+            }
+            if (!appState.slug) return;
+            if (rest === '' || rest === 'index') {
+                history.replaceState(null, '', base + appState.slug + location.search + location.hash);
+            } else if (rest !== appState.slug) {
+                showNotFound();
+            }
+        }
+        routeBySlug();
+
         function refreshShareText() {
-            document.getElementById('copyable-preview-box').textContent = appState.exactMessage + "\n\n— " + appState.fullNames;
+            document.getElementById('copyable-preview-box').textContent = buildShareText();
             document.getElementById('copyable-preview-box').style.whiteSpace = 'pre-line';
         }
 
@@ -854,7 +929,7 @@
         }
 
         function copyAnnouncementText() {
-            const text = `${appState.exactMessage}\n\n— ${appState.fullNames}`;
+            const text = buildShareText();
             if (navigator.clipboard && window.isSecureContext) {
                 navigator.clipboard.writeText(text)
                     .then(() => showToast("Teks pemberitahuan berhasil disalin!"))
@@ -873,7 +948,7 @@
         }
 
         function shareToWhatsApp() {
-            const text = encodeURIComponent(`${appState.exactMessage}\n\n— ${appState.fullNames}`);
+            const text = encodeURIComponent(buildShareText());
             window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
         }
 
@@ -972,6 +1047,38 @@
         window.addEventListener('DOMContentLoaded', startApp);
         // Jika DOM sudah siap sebelum listener terpasang
         if (document.readyState !== 'loading') startApp();
+    </script>
+    <script>
+        /* ===== PWA ===== */
+        (function setupPWA() {
+            if (!/^https?:$/.test(location.protocol)) return;
+            const base = getBasePath();
+            const add = (rel, href, extra) => { const l = document.createElement('link'); l.rel = rel; l.href = href; if (extra) l.sizes = extra; document.head.appendChild(l); };
+            add('manifest', base + 'manifest.webmanifest');
+            add('apple-touch-icon', base + 'icons/apple-touch-icon.png');
+            add('icon', base + 'icons/icon-192.png', '192x192');
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => navigator.serviceWorker.register(base + 'sw.js', { scope: base }).catch(() => {}));
+            }
+        })();
+
+        let deferredInstall = null;
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; });
+        window.addEventListener('appinstalled', () => { deferredInstall = null; const c = document.getElementById('install-card'); if (c) c.classList.add('hidden'); showToast('Aplikasi berhasil dipasang!'); });
+        if (isStandalone) { const c = document.getElementById('install-card'); if (c) c.classList.add('hidden'); }
+
+        function installApp() {
+            if (deferredInstall) {
+                deferredInstall.prompt();
+                deferredInstall.userChoice.finally(() => { deferredInstall = null; });
+                return;
+            }
+            const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+            showToast(ios
+                ? "Ketuk ikon Bagikan di Safari, lalu pilih 'Tambah ke Layar Utama'."
+                : "Buka menu browser (titik tiga), lalu pilih 'Instal aplikasi' atau 'Tambahkan ke layar utama'.");
+        }
     </script>
 </body>
 </html>

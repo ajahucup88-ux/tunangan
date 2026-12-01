@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#263C2E">
+    <meta name="theme-color" content="#1B2D21">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Pertunangan">
@@ -111,19 +111,10 @@
 
         /* Kemunculan bertahap isi kartu */
         @keyframes riseIn { from { opacity: 0; transform: translateY(18px) scale(.98);} to { opacity: 1; transform: none;} }
-        #tab-announcement.active > div:first-child > :nth-child(2) { animation: riseIn .8s .05s cubic-bezier(.16,1,.3,1) both; }
-        #tab-announcement.active > div:first-child > :nth-child(3) { animation: riseIn .8s .30s cubic-bezier(.16,1,.3,1) both; }
-        #tab-announcement.active > div:first-child > :nth-child(4) { animation: riseIn .8s .50s cubic-bezier(.16,1,.3,1) both; }
-        #tab-announcement.active #action-cta-wrapper > :nth-child(1) { animation: riseIn .8s .70s cubic-bezier(.16,1,.3,1) both; }
-        #tab-announcement.active #action-cta-wrapper > :nth-child(2) { animation: riseIn .8s .85s cubic-bezier(.16,1,.3,1) both; }
         #wishes-list > article { animation: riseIn .6s cubic-bezier(.16,1,.3,1) both; }
         #wishes-list > article:nth-child(2) { animation-delay: .08s; }
         #wishes-list > article:nth-child(3) { animation-delay: .16s; }
         #wishes-list > article:nth-child(n+4) { animation-delay: .24s; }
-        #tab-share.active > div { animation: riseIn .6s cubic-bezier(.16,1,.3,1) both; }
-        #tab-share.active > div:nth-child(3) { animation-delay: .1s; }
-        #tab-share.active > div:nth-child(4) { animation-delay: .2s; }
-        #tab-share.active > div:nth-child(5) { animation-delay: .3s; }
 
         /* Kilau cahaya menyapu lengkungan */
         .rounded-t-\[11rem\]::after {
@@ -264,6 +255,134 @@
         body.clean-card-mode #content-scroll-area { padding-bottom: 1.5rem; overflow: visible; }
         body.clean-card-mode { overflow: auto; }
         body.clean-card-mode #exit-clean-mode { display: flex !important; }
+
+        /* ===== TEMA MALAM: hijau hutan + kertas gading + emas (selaras dengan login admin) ===== */
+        body { background: #1B2D21; color: #F3F6F1; }
+        #bg-layer {
+            background:
+                radial-gradient(70% 50% at 50% 0%, rgba(212,175,98,.20), transparent 70%),
+                radial-gradient(60% 45% at 100% 100%, rgba(101,122,105,.35), transparent 70%),
+                radial-gradient(50% 40% at 0% 90%, rgba(101,122,105,.25), transparent 70%),
+                linear-gradient(180deg, #223627 0%, #1B2D21 100%);
+        }
+        #bg-layer::before { background: rgba(101,122,105,.30); }
+        #bg-layer::after  { background: rgba(212,175,98,.14); }
+        .bg-dots { opacity: .22; }
+        #bg-layer .bg-branch { filter: brightness(1.75) saturate(.9); }
+        ::-webkit-scrollbar-thumb { background: rgba(212,175,98,.35); }
+
+        #app-shell { background: transparent; }
+        #top-header { border-bottom: 1px solid rgba(212,175,98,.22); }
+        #top-header .icon-btn {
+            width: 2.5rem; height: 2.5rem; border-radius: 999px; display: flex; align-items: center; justify-content: center;
+            color: #D4AF62; background: rgba(255,255,255,.06); border: 1px solid rgba(212,175,98,.35);
+        }
+        #top-header .icon-btn:hover { background: rgba(212,175,98,.16); }
+
+        /* Kartu undangan berbentuk lengkung */
+        .inv {
+            position: relative; isolation: isolate; overflow: hidden;
+            border-radius: 12rem 12rem 1.75rem 1.75rem;
+            background: linear-gradient(180deg, #FBFCFA 0%, #F2F6F2 100%);
+            box-shadow: 0 40px 80px -24px rgba(0,0,0,.55), 0 0 0 1px rgba(212,175,98,.55), 0 0 0 7px #1B2D21, 0 0 0 8px rgba(212,175,98,.45);
+            margin: 8px 8px 0;
+            animation: lgArch .9s cubic-bezier(.16,1,.3,1) both;
+        }
+        @keyframes lgArch { from { opacity: 0; transform: translateY(26px) scale(.97); } to { opacity: 1; transform: none; } }
+        .inv-frame {
+            position: absolute; inset: 9px; z-index: 5; pointer-events: none;
+            border-radius: calc(12rem - 9px) calc(12rem - 9px) 1.25rem 1.25rem; border: 1px solid rgba(212,175,98,.4);
+        }
+        .inv-body { position: relative; z-index: 10; padding: 2.75rem 1.75rem 2rem; text-align: center; }
+        .inv-emblem {
+            width: 4.75rem; height: 4.75rem; margin: 0 auto .9rem; border-radius: 999px; background: #fff;
+            border: 1px solid rgba(212,175,98,.55); display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .inv-kicker { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.05rem; color: #657A69; line-height: 1.2; }
+        .inv-names { font-family: 'Cormorant Garamond', serif; font-weight: 600; color: #263C2E; line-height: 1; margin: .35rem 0 .1rem; font-size: clamp(2.1rem, 11vw, 2.8rem); overflow-wrap: anywhere; text-wrap: balance; }
+        .inv-date { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.05rem; color: #A98A45; }
+        .inv-rule { display: flex; align-items: center; justify-content: center; gap: .75rem; margin: .8rem 0 1rem; }
+        .inv-rule span { height: 1px; width: 2.75rem; background: linear-gradient(90deg, transparent, #D4AF62); }
+        .inv-rule span:last-child { transform: scaleX(-1); }
+        .inv-message { font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: clamp(1.08rem, 4.6vw, 1.25rem); line-height: 1.7; color: #263C2E; text-wrap: pretty; white-space: pre-line; }
+        .inv-sign { margin-top: 1.5rem; }
+        .inv-sign small { display: block; font-size: .72rem; color: #667369; margin-bottom: .2rem; }
+        .inv-sign strong { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 1.45rem; color: #263C2E; }
+
+        /* Tombol */
+        .gold-btn {
+            position: relative; width: 100%; min-height: 3rem; border-radius: 999px; border: 0; cursor: pointer; overflow: hidden;
+            display: flex; align-items: center; justify-content: center; gap: .55rem;
+            font-size: 14px; font-weight: 500; letter-spacing: .02em; color: #1B2D21;
+            background: linear-gradient(120deg, #C9A455 0%, #E6C985 50%, #C9A455 100%); background-size: 200% 100%;
+            box-shadow: 0 10px 24px -10px rgba(169,138,69,.9), inset 0 1px 0 rgba(255,255,255,.5);
+            transition: background-position .6s ease, opacity .2s, transform .2s;
+        }
+        .gold-btn:hover { background-position: 100% 0; }
+        .gold-btn:disabled { opacity: .7; cursor: progress; }
+        .ghost-btn {
+            width: 100%; min-height: 2.9rem; border-radius: 999px; cursor: pointer; padding: 0 1.1rem;
+            display: flex; align-items: center; justify-content: center; gap: .5rem;
+            font-size: 13px; font-weight: 500; color: #E9EFE9; background: rgba(255,255,255,.05); border: 1px solid rgba(212,175,98,.4);
+        }
+        .ghost-btn:hover { background: rgba(212,175,98,.14); }
+        .row-btn {
+            width: 100%; min-height: 3rem; border-radius: 1rem; cursor: pointer; padding: 0 1rem;
+            display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+            font-size: 13px; font-weight: 500; color: #263C2E; background: #F0F4F0; border: 1px solid #DCE6DD; text-align: left;
+        }
+        .row-btn:hover { background: #E7EEE8; }
+        .wa-btn {
+            width: 100%; min-height: 3rem; border-radius: 999px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: .5rem;
+            font-size: 13px; font-weight: 500; color: #1B6B3A; background: rgba(37,211,102,.12); border: 1px solid rgba(37,211,102,.45);
+        }
+        .wa-btn:hover { background: rgba(37,211,102,.2); }
+
+        /* Kertas isian */
+        .paper {
+            background: linear-gradient(180deg, #FBFCFA 0%, #F2F6F2 100%); color: #263C2E; border-radius: 1.75rem; padding: 1.5rem 1.35rem;
+            box-shadow: 0 30px 60px -28px rgba(0,0,0,.6), 0 0 0 1px rgba(212,175,98,.45);
+        }
+        .gf-field { position: relative; }
+        .gf-field input, .gf-field textarea {
+            display: block; width: 100%; background: transparent; border: 0; border-bottom: 1px solid #C9D6CB; border-radius: 0; resize: none;
+            padding: 1.45rem 0 .5rem; font-size: 15px; color: #263C2E; outline: none; transition: border-color .25s;
+        }
+        .gf-field label {
+            position: absolute; left: 0; top: 1.05rem; font-size: 14px; color: #667369; pointer-events: none;
+            transform-origin: left top; transition: transform .25s cubic-bezier(.16,1,.3,1), color .25s;
+        }
+        .gf-field input:focus + label, .gf-field input:not(:placeholder-shown) + label,
+        .gf-field textarea:focus + label, .gf-field textarea:not(:placeholder-shown) + label { transform: translateY(-.8rem) scale(.8); color: #A98A45; }
+        .gf-field::after {
+            content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: linear-gradient(90deg, #A98A45, #D4AF62, #A98A45);
+            transform: scaleX(0); transform-origin: left; transition: transform .4s cubic-bezier(.16,1,.3,1);
+        }
+        .gf-field:focus-within::after { transform: scaleX(1); }
+        .paper :is(input, textarea, button):focus-visible, .inv ~ * :is(button):focus-visible { outline: 2px solid #D4AF62; outline-offset: 3px; }
+        .gf-field :is(input, textarea):focus-visible { outline: none; }
+
+        /* Daftar doa */
+        .wish { background: #F6F8F4; color: #263C2E; border-radius: 1.25rem; padding: 1rem 1.05rem; box-shadow: 0 14px 30px -20px rgba(0,0,0,.7), 0 0 0 1px rgba(212,175,98,.3); }
+        .wish-empty { text-align: center; padding: 2rem 1.25rem; border-radius: 1.25rem; border: 1px dashed rgba(212,175,98,.5); color: #C9D6CB; font-size: 13px; line-height: 1.6; }
+        .wish-empty b { display: block; font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 600; color: #F6F3E8; margin-bottom: .15rem; }
+        .count-badge { padding: .1rem .55rem; border-radius: 999px; background: rgba(212,175,98,.18); color: #E6C985; font-family: 'Poppins', sans-serif; font-size: 11px; font-weight: 600; }
+
+        /* Navigasi bawah */
+        #bottom-nav {
+            background: rgba(27,45,33,.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+            border-top: 1px solid rgba(212,175,98,.28); box-shadow: 0 -12px 30px -10px rgba(0,0,0,.45);
+        }
+        #bottom-nav .nav-tab-btn { color: #9DB3A1; background: transparent; border-radius: 1rem; font-weight: 400; }
+        #bottom-nav .nav-tab-btn:hover { color: #F6F3E8; background: rgba(255,255,255,.06); }
+        #bottom-nav .nav-tab-btn.active { color: #1B2D21; font-weight: 500; background: linear-gradient(120deg, #C9A455, #E6C985); }
+        #bottom-nav #nav-wish-dot { background: #E6C985; }
+        .tab-panel :is(h2, h3) { text-wrap: balance; }
+
+        /* daun & kelopak jatuh di belakang konten supaya teks tetap bersih */
+        #petals { z-index: 5; }
+        body.clean-card-mode #exit-clean-mode { background: #F6F3E8; color: #1B2D21; }
     </style>
 </head>
 <body class="font-sans antialiased flex items-stretch justify-center">
@@ -279,203 +398,171 @@
 
     <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-[60] pointer-events-none flex flex-col items-center gap-2 w-11/12 max-w-sm"></div>
 
-    <main id="app-shell" class="relative z-10 w-full max-w-[30rem] bg-white/55 backdrop-blur-xl sm:border-x border-white/70 flex flex-col overflow-hidden">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+            <linearGradient id="goldRing" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#A98A45"/><stop offset=".5" stop-color="#E6C985"/><stop offset="1" stop-color="#A98A45"/>
+            </linearGradient>
+        </defs>
+    </svg>
 
-        <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-pastel-sage via-pastel-gold to-pastel-rose z-20"></div>
+    <main id="app-shell" class="relative z-10 w-full max-w-[30rem] flex flex-col overflow-hidden">
 
         <!-- Header -->
-        <header id="top-header" class="px-5 pt-5 pb-3 flex items-center justify-between relative z-10 border-b border-pastel-gold/15 bg-white/50 backdrop-blur-md">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-9 h-9 rounded-full bg-white/80 border border-pastel-gold/40 flex items-center justify-center shrink-0">
-                    <svg viewBox="0 0 56 36" class="w-6 h-4" fill="none" stroke="#D4AF62" stroke-width="2.2"><circle cx="20" cy="20" r="12"/><circle cx="36" cy="20" r="12"/><path d="M28 2 L31 6 L28 10 L25 6 Z" fill="#D4AF62" stroke="none"/></svg>
-                </div>
+        <header id="top-header" class="relative z-10 flex items-center justify-between gap-3 px-5 pt-5 pb-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <svg viewBox="0 0 56 36" class="w-9 h-6 shrink-0" fill="none" stroke="url(#goldRing)" stroke-width="2.4" aria-hidden="true"><circle cx="20" cy="22" r="12"/><circle cx="36" cy="22" r="12"/><path d="M28 2 L31 6 L28 10 L25 6 Z" fill="#D4AF62" stroke="none"/></svg>
                 <div class="min-w-0">
-                    <span class="text-[10px] uppercase tracking-[0.2em] text-pastel-sage font-semibold block">Intimate Announcement</span>
-                    <h1 id="header-couple-name" class="font-serif text-sm font-semibold text-pastel-charcoal truncate">Raka & Nadia</h1>
+                    <p class="font-script italic text-[13px] leading-none text-[#9DB3A1]">Pemberitahuan pertunangan</p>
+                    <h1 id="header-couple-name" class="font-script text-[1.35rem] font-semibold text-[#F6F3E8] truncate leading-tight">Raka & Nadia</h1>
                 </div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-                <button onclick="openInNewBrowserTab()" title="Buka Kartu di Tab Baru" class="w-10 h-10 flex items-center justify-center rounded-full bg-white/90 border border-pastel-gold/30 text-pastel-sage hover:bg-pastel-sageLight transition shadow-sm active:scale-95">
-                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                </button>
-            </div>
+            <button onclick="openInNewBrowserTab()" title="Buka kartu di tab baru" aria-label="Buka kartu di tab baru" class="icon-btn shrink-0">
+                <i data-lucide="external-link" class="w-4 h-4"></i>
+            </button>
         </header>
 
         <!-- Content -->
-        <div id="content-scroll-area" class="flex-1 overflow-y-auto overscroll-contain px-4 min-[380px]:px-5 py-4 relative z-10">
+        <div id="content-scroll-area" class="flex-1 overflow-y-auto overscroll-contain px-4 min-[380px]:px-5 py-5 relative z-10">
 
-            <!-- TAB 1 -->
+            <!-- TAB 1: kartu undangan -->
             <section id="tab-announcement" class="tab-panel active">
-                <div id="announcement-card" class="relative isolate rounded-[2rem] bg-white/70 border border-pastel-gold/35 shadow-card overflow-hidden">
-                    <img id="announcement-photo-background" class="absolute inset-0 z-0 h-full w-full object-cover opacity-40 pointer-events-none hidden" alt="">
-                    <div class="absolute inset-0 z-0 bg-white/55 pointer-events-none"></div>
-                    <div class="absolute inset-2 rounded-[1.6rem] border border-pastel-gold/25 pointer-events-none z-20"></div>
+                <div id="announcement-card" class="inv">
+                    <img id="announcement-photo-background" class="absolute inset-0 z-0 h-full w-full object-cover opacity-30 pointer-events-none hidden" alt="">
+                    <div class="inv-frame"></div>
+                    <svg class="absolute -top-3 -left-3 w-24 h-24 opacity-60 z-[1] pointer-events-none" viewBox="0 0 220 320" aria-hidden="true"><use href="#branch"/></svg>
+                    <svg class="absolute -top-3 -right-3 w-24 h-24 opacity-60 -scale-x-100 z-[1] pointer-events-none" viewBox="0 0 220 320" aria-hidden="true"><use href="#branch"/></svg>
 
-                    <!-- Arch header -->
-                    <div class="relative z-10 mx-4 mt-4 min-[380px]:mx-5 min-[380px]:mt-5 rounded-t-[11rem] rounded-b-2xl bg-gradient-to-b from-pastel-roseLight/85 via-pastel-cream/85 to-pastel-sageLight/85 border border-pastel-gold/30 px-5 pt-9 pb-6 text-center overflow-hidden">
-                        <svg class="absolute -top-3 -left-3 w-24 h-24 opacity-70" viewBox="0 0 220 320" aria-hidden="true"><use href="#branch" transform="translate(0,0)"/></svg>
-                        <svg class="absolute -top-3 -right-3 w-24 h-24 opacity-70 -scale-x-100" viewBox="0 0 220 320" aria-hidden="true"><use href="#branch"/></svg>
-
-                        <div class="relative z-10 flex flex-col items-center">
-                            <div class="w-[72px] h-[72px] rounded-full bg-white border border-pastel-gold/50 shadow-sm flex flex-col items-center justify-center mb-3 animate-float">
-                                <svg viewBox="0 0 56 30" class="w-9 h-5 mb-0.5" fill="none" stroke="#D4AF62" stroke-width="2"><circle cx="20" cy="18" r="10"/><circle cx="36" cy="18" r="10"/><path d="M28 1 L30.5 4.5 L28 8 L25.5 4.5 Z" fill="#D4AF62" stroke="none"/></svg>
-                                <span id="monogram" class="font-script text-lg font-semibold gold-text leading-none">R & N</span>
-                            </div>
-
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 text-pastel-sage text-[10px] font-semibold tracking-[0.18em] uppercase mb-2">
-                                <span class="w-1.5 h-1.5 rounded-full bg-pastel-sage"></span>Pemberitahuan Pertunangan
-                            </span>
-                            <p class="font-script italic text-pastel-muted text-base">Engagement Announcement</p>
-                            <h2 id="card-couple-name" class="font-script text-[clamp(2rem,11vw,2.75rem)] font-semibold text-pastel-charcoal leading-none my-1.5">Raka & Nadia</h2>
-
-                            <div class="flex items-center gap-3 my-2">
-                                <span class="h-px w-10 bg-gradient-to-r from-transparent to-pastel-gold"></span>
-                                <i data-lucide="heart" class="w-3.5 h-3.5 text-pastel-rose fill-pastel-rose/40"></i>
-                                <span class="h-px w-10 bg-gradient-to-l from-transparent to-pastel-gold"></span>
-                            </div>
-                            <p id="card-event-date" class="text-[11px] font-medium tracking-[0.18em] uppercase text-pastel-gold">Desember 2026 • Lingkup Keluarga Inti</p>
+                    <div class="inv-body">
+                        <div class="inv-emblem animate-float">
+                            <svg viewBox="0 0 56 30" class="w-9 h-5 mb-0.5" fill="none" stroke="#D4AF62" stroke-width="2" aria-hidden="true"><circle cx="20" cy="18" r="10"/><circle cx="36" cy="18" r="10"/><path d="M28 1 L30.5 4.5 L28 8 L25.5 4.5 Z" fill="#D4AF62" stroke="none"/></svg>
+                            <span id="monogram" class="font-script text-lg font-semibold gold-text leading-none">R & N</span>
                         </div>
-                    </div>
 
-                    <!-- Message -->
-                    <div class="px-5 min-[380px]:px-7 pt-5 pb-2 relative z-20">
-                        <i data-lucide="quote" class="w-5 h-5 text-pastel-gold/50 mb-1.5"></i>
-                        <p id="announcement-quote-text" class="whitespace-pre-line text-[clamp(13px,3.7vw,14.5px)] leading-relaxed text-pastel-charcoal text-justify">
-                            “Dear all, dengan segala kerendahan hati, kami ingin menyampaikan bahwa <span class="font-semibold text-pastel-sage">PERTUNANGAN</span> kami akan diadakan dalam lingkup yang sangat terbatas. Karena situasi ini, kami memohon pengertiannya jika tidak semua dari kalian bisa kami undang. Harap tetap mendoakan kebahagiaan kami, dan kami berharap bisa bertemu di kesempatan lainnya.”
-                        </p>
-                    </div>
+                        <p class="inv-kicker">Pemberitahuan pertunangan</p>
+                        <h2 id="card-couple-name" class="inv-names">Raka & Nadia</h2>
+                        <p id="card-event-date" class="inv-date">Desember 2026 • Lingkup Keluarga Inti</p>
 
-                    <div class="text-center px-6 pt-4 pb-7 relative z-20">
-                        <p class="text-[11px] text-pastel-muted mb-1">Dengan penuh rasa hormat & hangat,</p>
-                        <p id="card-signature" class="font-script italic text-xl font-semibold text-pastel-charcoal">Raka Pratama & Nadia Putri</p>
+                        <div class="inv-rule" aria-hidden="true">
+                            <span></span>
+                            <i data-lucide="heart" class="w-3.5 h-3.5 text-[#819787] fill-[#819787]/40"></i>
+                            <span></span>
+                        </div>
+
+                        <p id="announcement-quote-text" class="inv-message">“Dear all, dengan segala kerendahan hati, kami ingin menyampaikan bahwa PERTUNANGAN kami akan diadakan dalam lingkup yang sangat terbatas. Karena situasi ini, kami memohon pengertiannya jika tidak semua dari kalian bisa kami undang. Harap tetap mendoakan kebahagiaan kami, dan kami berharap bisa bertemu di kesempatan lainnya.”</p>
+
+                        <div class="inv-sign">
+                            <small>Dengan penuh rasa hormat & hangat,</small>
+                            <strong id="card-signature">Raka Pratama & Nadia Putri</strong>
+                        </div>
                     </div>
                 </div>
 
-                <div id="action-cta-wrapper" class="mt-5 space-y-3">
-                    <button onclick="switchTab('wishes')" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-pastel-sage to-[#5C6E57] text-white font-medium text-sm shadow-lg shadow-pastel-sage/30 hover:opacity-95 transition flex items-center justify-center gap-2.5 group active:scale-[0.99]">
-                        <i data-lucide="message-circle-heart" class="w-4 h-4"></i>
-                        <span>Buka Detail & Kirim Doa Restu</span>
-                        <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                <div id="action-cta-wrapper" class="mt-7 space-y-3 px-1">
+                    <button onclick="switchTab('wishes')" class="gold-btn">
+                        <i data-lucide="message-circle-heart" class="w-4 h-4"></i><span>Kirim doa restu</span>
                     </button>
-                    <button onclick="openInNewBrowserTab()" class="w-full py-3 px-4 rounded-2xl bg-white/80 border border-pastel-gold/30 text-pastel-charcoal text-xs font-medium hover:bg-pastel-goldLight/60 transition flex items-center justify-center gap-2 active:scale-[0.99]">
-                        <i data-lucide="external-link" class="w-3.5 h-3.5 text-pastel-gold"></i>
-                        <span>Buka Kartu Pemberitahuan di Tab Baru</span>
+                    <button onclick="openInNewBrowserTab()" class="ghost-btn">
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i><span>Buka kartu di tab baru</span>
                     </button>
                 </div>
             </section>
 
-            <!-- TAB 2 -->
+            <!-- TAB 2: doa & ucapan -->
             <section id="tab-wishes" class="tab-panel">
-                <div class="mb-5">
-                    <span class="text-[10px] uppercase tracking-[0.2em] text-pastel-rose font-semibold">Warm Wishes & Prayers</span>
-                    <h2 class="font-script text-3xl font-semibold text-pastel-charcoal leading-tight">Kirim Doa & Ucapan</h2>
-                    <p class="text-xs text-pastel-muted mt-1 leading-relaxed">Meski terpisah jarak, untaian doa dan restu dari teman-teman sangat berarti bagi langkah awal kami.</p>
+                <div class="mb-5 px-1">
+                    <h2 class="font-script text-[2.1rem] font-semibold text-[#F6F3E8] leading-[1.05]">Kirim doa & ucapan</h2>
+                    <p class="mt-2 text-[13px] leading-relaxed text-[#B8C7BB] max-w-[22rem]">Meski terpisah jarak, doa dan restu dari kalian sangat berarti bagi langkah awal kami.</p>
                 </div>
 
-                <form id="wish-form" onsubmit="handleWishSubmit(event)" class="bg-white/90 rounded-3xl p-5 border border-pastel-gold/25 shadow-sm space-y-3.5 mb-6">
-                    <div>
-                        <label for="sender-name" class="block text-xs font-medium text-pastel-charcoal mb-1">Nama Lengkap *</label>
-                        <input type="text" id="sender-name" required placeholder="Contoh: Dimas Saputra" class="w-full px-3.5 py-2.5 rounded-xl bg-pastel-cream border border-pastel-sand text-sm placeholder:text-pastel-muted/50 focus:outline-none focus:border-pastel-sage focus:bg-white transition">
+                <form id="wish-form" onsubmit="handleWishSubmit(event)" class="paper mb-8 space-y-5">
+                    <div class="gf-field">
+                        <input type="text" id="sender-name" required placeholder=" " autocomplete="name" maxlength="80">
+                        <label for="sender-name">Nama lengkap</label>
                     </div>
-                    <div>
-                        <label for="sender-relation" class="block text-xs font-medium text-pastel-charcoal mb-1">Hubungan / Asal</label>
-                        <input type="text" id="sender-relation" placeholder="Contoh: Teman Kuliah / Rekan Kerja" class="w-full px-3.5 py-2.5 rounded-xl bg-pastel-cream border border-pastel-sand text-sm placeholder:text-pastel-muted/50 focus:outline-none focus:border-pastel-sage focus:bg-white transition">
+                    <div class="gf-field">
+                        <input type="text" id="sender-relation" placeholder=" " maxlength="80">
+                        <label for="sender-relation">Hubungan atau asal (opsional)</label>
                     </div>
-                    <div>
-                        <label for="sender-message" class="block text-xs font-medium text-pastel-charcoal mb-1">Doa & Ucapan Terbaik *</label>
-                        <textarea id="sender-message" rows="3" required placeholder="Tuliskan doa restu untuk kedua calon mempelai..." class="w-full px-3.5 py-2.5 rounded-xl bg-pastel-cream border border-pastel-sand text-sm placeholder:text-pastel-muted/50 focus:outline-none focus:border-pastel-sage focus:bg-white transition resize-none"></textarea>
+                    <div class="gf-field">
+                        <textarea id="sender-message" rows="3" required placeholder=" " maxlength="600"></textarea>
+                        <label for="sender-message">Doa dan ucapan untuk kami</label>
                     </div>
-                    <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-pastel-rose to-[#657A69] text-white font-medium text-sm shadow-md shadow-pastel-rose/30 hover:opacity-95 transition flex items-center justify-center gap-2 active:scale-[0.99]">
-                        <i data-lucide="send" class="w-4 h-4"></i><span>Kirim Doa & Ucapan</span>
+                    <button type="submit" class="gold-btn">
+                        <i data-lucide="send" class="w-4 h-4"></i><span>Kirim doa</span>
                     </button>
                 </form>
 
                 <div class="flex items-center justify-between mb-3 px-1">
-                    <h3 class="font-script text-xl font-semibold text-pastel-charcoal flex items-center gap-2">
-                        <span>Untaian Doa Sahabat</span>
-                        <span id="wishes-count-badge" class="px-2 py-0.5 rounded-full bg-pastel-sageLight text-pastel-sage font-sans text-[11px] font-semibold">3</span>
+                    <h3 class="font-script text-[1.6rem] font-semibold text-[#F6F3E8] flex items-center gap-2.5 leading-none">
+                        <span>Doa dari sahabat</span>
+                        <span id="wishes-count-badge" class="count-badge">0</span>
                     </h3>
-                    <span class="text-[11px] text-pastel-muted">Terbaru</span>
                 </div>
                 <div id="wishes-list" class="space-y-3"></div>
             </section>
 
-            <!-- TAB 3 -->
+            <!-- TAB 3: bagikan -->
             <section id="tab-share" class="tab-panel">
-                <div class="mb-5">
-                    <span class="text-[10px] uppercase tracking-[0.2em] text-pastel-gold font-semibold">Share & Customize</span>
-                    <h2 class="font-script text-3xl font-semibold text-pastel-charcoal leading-tight">Bagikan & Simpan</h2>
-                    <p class="text-xs text-pastel-muted mt-1 leading-relaxed">Salin teks pemberitahuan untuk dibagikan ke grup WhatsApp atau buka tampilan kartu bersih.</p>
+                <div class="mb-5 px-1">
+                    <h2 class="font-script text-[2.1rem] font-semibold text-[#F6F3E8] leading-[1.05]">Bagikan kartu</h2>
+                    <p class="mt-2 text-[13px] leading-relaxed text-[#B8C7BB] max-w-[22rem]">Salin teks pemberitahuan untuk grup WhatsApp, atau buka kartu dalam tampilan bersih.</p>
                 </div>
 
-                <div class="bg-white/90 rounded-3xl p-5 border border-pastel-gold/25 shadow-sm mb-4">
-                    <div class="flex items-center gap-2 mb-3">
-                        <div class="w-8 h-8 rounded-xl bg-pastel-sageLight text-pastel-sage flex items-center justify-center"><i data-lucide="copy" class="w-4 h-4"></i></div>
-                        <div>
-                            <h3 class="text-sm font-semibold text-pastel-charcoal">Teks Pemberitahuan</h3>
-                            <p class="text-[11px] text-pastel-muted">Siap tempel ke WhatsApp / Chat</p>
-                        </div>
-                    </div>
-                    <div id="copyable-preview-box" class="bg-pastel-cream rounded-2xl p-3.5 text-xs text-pastel-charcoal/90 leading-relaxed border border-pastel-sand mb-3.5 select-all"></div>
+                <div class="paper mb-4">
+                    <h3 class="font-script text-[1.4rem] font-semibold leading-none">Teks pemberitahuan</h3>
+                    <p class="text-[12px] text-[#667369] mt-1 mb-3">Siap ditempel ke WhatsApp atau chat.</p>
+                    <div id="copyable-preview-box" class="bg-[#F0F4F0] rounded-2xl p-3.5 text-[12.5px] text-[#263C2E]/90 leading-relaxed border border-[#DCE6DD] mb-4 select-all"></div>
                     <div class="grid grid-cols-2 gap-2.5">
-                        <button onclick="copyAnnouncementText()" class="py-3 px-4 rounded-xl bg-pastel-sage text-white text-xs font-medium hover:opacity-95 transition flex items-center justify-center gap-1.5 shadow-sm active:scale-95">
-                            <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i><span>Salin Teks</span>
+                        <button onclick="copyAnnouncementText()" class="gold-btn !min-h-[2.9rem] !text-[13px]">
+                            <i data-lucide="clipboard-check" class="w-4 h-4"></i><span>Salin teks</span>
                         </button>
-                        <button onclick="shareToWhatsApp()" class="py-3 px-4 rounded-xl bg-[#25D366]/15 text-[#1B8A44] border border-[#25D366]/30 text-xs font-medium hover:bg-[#25D366]/25 transition flex items-center justify-center gap-1.5 active:scale-95">
-                            <i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>Kirim via WA</span>
+                        <button onclick="shareToWhatsApp()" class="wa-btn">
+                            <i data-lucide="share-2" class="w-4 h-4"></i><span>Kirim via WA</span>
                         </button>
                     </div>
                 </div>
 
-                <div class="bg-white/90 rounded-3xl p-5 border border-pastel-gold/25 shadow-sm mb-4">
-                    <div class="flex items-center gap-2.5 mb-3">
-                        <div class="w-8 h-8 rounded-xl bg-pastel-roseLight text-pastel-rose flex items-center justify-center"><i data-lucide="image" class="w-4 h-4"></i></div>
-                        <div>
-                            <h3 class="text-sm font-semibold text-pastel-charcoal">Tampilan Kartu & Tab Baru</h3>
-                            <p class="text-[11px] text-pastel-muted">Untuk screenshot estetik atau jendela baru</p>
-                        </div>
-                    </div>
+                <div class="paper">
+                    <h3 class="font-script text-[1.4rem] font-semibold leading-none">Tampilan kartu</h3>
+                    <p class="text-[12px] text-[#667369] mt-1 mb-3">Untuk screenshot atau jendela baru.</p>
                     <div class="space-y-2.5">
-                        <button onclick="toggleCleanMode(true)" class="w-full py-3 px-4 rounded-xl bg-pastel-cream border border-pastel-gold/30 text-pastel-charcoal text-xs font-medium hover:bg-pastel-goldLight/60 transition flex items-center justify-between">
-                            <span class="flex items-center gap-2"><i data-lucide="maximize-2" class="w-3.5 h-3.5 text-pastel-gold"></i><span>Mode Kartu Bersih (Siap Screenshot)</span></span>
-                            <i data-lucide="chevron-right" class="w-4 h-4 text-pastel-muted"></i>
+                        <button onclick="toggleCleanMode(true)" class="row-btn">
+                            <span class="flex items-center gap-2.5"><i data-lucide="maximize-2" class="w-4 h-4 text-[#A98A45]"></i><span>Mode kartu bersih</span></span>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-[#667369]"></i>
                         </button>
-                        <button onclick="openInNewBrowserTab()" class="w-full py-3 px-4 rounded-xl bg-pastel-cream border border-pastel-gold/30 text-pastel-charcoal text-xs font-medium hover:bg-pastel-goldLight/60 transition flex items-center justify-between">
-                            <span class="flex items-center gap-2"><i data-lucide="external-link" class="w-3.5 h-3.5 text-pastel-sage"></i><span>Buka Kartu di Tab Browser Baru</span></span>
-                            <i data-lucide="chevron-right" class="w-4 h-4 text-pastel-muted"></i>
+                        <button onclick="openInNewBrowserTab()" class="row-btn">
+                            <span class="flex items-center gap-2.5"><i data-lucide="external-link" class="w-4 h-4 text-[#657A69]"></i><span>Buka kartu di tab baru</span></span>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-[#667369]"></i>
                         </button>
                     </div>
                 </div>
 
-                <div id="install-card" class="bg-white/90 rounded-3xl p-5 border border-pastel-gold/25 shadow-sm mb-4">
-                    <div class="flex items-center gap-2.5 mb-3">
-                        <div class="w-8 h-8 rounded-xl bg-pastel-goldLight text-pastel-gold flex items-center justify-center"><i data-lucide="smartphone" class="w-4 h-4"></i></div>
-                        <div>
-                            <h3 class="text-sm font-semibold text-pastel-charcoal">Pasang di HP</h3>
-                            <p class="text-[11px] text-pastel-muted">Simpan sebagai aplikasi di layar utama</p>
-                        </div>
-                    </div>
-                    <button onclick="installApp()" class="w-full py-3 px-4 rounded-xl bg-pastel-sage text-white text-xs font-medium hover:opacity-95 transition flex items-center justify-center gap-1.5 shadow-sm active:scale-95">
-                        <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Pasang Aplikasi</span>
+                <div id="install-card" class="paper mt-4">
+                    <h3 class="font-script text-[1.4rem] font-semibold leading-none">Pasang di HP</h3>
+                    <p class="text-[12px] text-[#667369] mt-1 mb-3">Simpan sebagai aplikasi di layar utama.</p>
+                    <button onclick="installApp()" class="gold-btn !min-h-[2.9rem] !text-[13px]">
+                        <i data-lucide="download" class="w-4 h-4"></i><span>Pasang aplikasi</span>
                     </button>
                 </div>
             </section>
+
         </div>
 
-        <!-- Bottom Nav -->
-        <nav id="bottom-nav" class="absolute bottom-0 left-0 right-0 bg-white/85 backdrop-blur-md border-t border-pastel-gold/20 px-4 py-2.5 shadow-nav z-20">
+        <!-- Navigasi bawah -->
+        <nav id="bottom-nav" class="absolute bottom-0 left-0 right-0 px-4 py-2.5 z-20" aria-label="Menu utama">
             <div class="grid grid-cols-3 gap-1.5">
-                <button onclick="switchTab('announcement')" id="nav-btn-announcement" class="nav-tab-btn active flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition-all text-pastel-sage bg-pastel-sageLight/90 font-medium">
-                    <i data-lucide="mail-open" class="w-4 h-4 mb-1"></i><span class="text-[11px]">Pemberitahuan</span>
+                <button onclick="switchTab('announcement')" id="nav-btn-announcement" class="nav-tab-btn active flex flex-col items-center justify-center py-2 px-1 transition-all text-pastel-sage bg-pastel-sageLight/90 font-medium">
+                    <i data-lucide="mail-open" class="w-4 h-4 mb-1"></i><span class="text-[11px]">Kartu</span>
                 </button>
-                <button onclick="switchTab('wishes')" id="nav-btn-wishes" class="nav-tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition-all text-pastel-muted hover:text-pastel-charcoal hover:bg-pastel-cream">
+                <button onclick="switchTab('wishes')" id="nav-btn-wishes" class="nav-tab-btn flex flex-col items-center justify-center py-2 px-1 transition-all text-pastel-muted">
                     <div class="relative">
                         <i data-lucide="heart-handshake" class="w-4 h-4 mb-1"></i>
-                        <span id="nav-wish-dot" class="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-pastel-rose"></span>
+                        <span id="nav-wish-dot" class="absolute -top-0.5 -right-1 w-2 h-2 rounded-full"></span>
                     </div>
-                    <span class="text-[11px]">Doa & Ucapan</span>
+                    <span class="text-[11px]">Doa</span>
                 </button>
-                <button onclick="switchTab('share')" id="nav-btn-share" class="nav-tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition-all text-pastel-muted hover:text-pastel-charcoal hover:bg-pastel-cream">
+                <button onclick="switchTab('share')" id="nav-btn-share" class="nav-tab-btn flex flex-col items-center justify-center py-2 px-1 transition-all text-pastel-muted">
                     <i data-lucide="share-2" class="w-4 h-4 mb-1"></i><span class="text-[11px]">Bagikan</span>
                 </button>
             </div>
@@ -703,19 +790,23 @@
         function renderWishes() {
             const listEl = document.getElementById('wishes-list');
             document.getElementById('wishes-count-badge').textContent = appState.wishes.length;
+            if (!appState.wishes.length) {
+                listEl.innerHTML = `<div class="wish-empty"><b>Belum ada doa</b>Tuliskan doa pertama untuk kami di formulir di atas.</div>`;
+                return;
+            }
             listEl.innerHTML = appState.wishes.map(wish => {
                 const initials = wish.name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
                 return `
-                    <article class="bg-white/90 rounded-2xl p-4 border border-pastel-gold/20 shadow-sm transition-all hover:border-pastel-gold/40">
+                    <article class="wish">
                         <div class="flex items-start gap-3">
-                            <div class="w-9 h-9 rounded-full ${wish.avatarBg} flex items-center justify-center font-serif font-semibold text-xs shrink-0 mt-0.5">${escapeHTML(initials)}</div>
+                            <div class="w-10 h-10 rounded-full ${wish.avatarBg} flex items-center justify-center font-script font-semibold text-base shrink-0 ring-1 ring-[#D4AF62]/50">${escapeHTML(initials)}</div>
                             <div class="flex-1 min-w-0">
-                                <div class="flex items-center justify-between gap-2">
-                                    <h4 class="text-xs font-semibold text-pastel-charcoal truncate">${escapeHTML(wish.name)}</h4>
-                                    <span class="text-[10px] text-pastel-muted shrink-0">${escapeHTML(wish.time)}</span>
+                                <div class="flex items-baseline justify-between gap-2">
+                                    <h4 class="font-script text-[1.15rem] font-semibold leading-tight truncate">${escapeHTML(wish.name)}</h4>
+                                    <span class="text-[10.5px] text-[#667369] shrink-0">${escapeHTML(wish.time)}</span>
                                 </div>
-                                ${wish.relation ? `<span class="inline-block text-[10px] text-pastel-sage font-medium mb-1.5">${escapeHTML(wish.relation)}</span>` : ''}
-                                <p class="text-xs text-pastel-charcoal/85 leading-relaxed">${escapeHTML(wish.message)}</p>
+                                ${wish.relation ? `<span class="block text-[11px] text-[#657A69] mb-1">${escapeHTML(wish.relation)}</span>` : ''}
+                                <p class="text-[13px] text-[#263C2E]/90 leading-relaxed">${escapeHTML(wish.message)}</p>
                             </div>
                         </div>
                     </article>`;
@@ -748,7 +839,16 @@
 
         /* ===== ROUTING BERDASARKAN NAMA (SLUG) ===== */
         function showNotFound() {
-            document.body.insertAdjacentHTML('beforeend', '<div style="position:fixed;inset:0;z-index:100;background:#F5F7F4;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:Poppins,sans-serif;color:#263C2E"><div><h2 style="font-family:\'Cormorant Garamond\',serif;font-size:1.8rem;font-weight:600;margin:0 0 8px">Halaman tidak ditemukan</h2><p style="font-size:13px;color:#667369;margin:0">Tautan ini tidak valid atau sudah berubah. Mohon minta tautan terbaru dari pengundang.</p></div></div>');
+            if (document.getElementById('not-found-overlay')) return;
+            document.body.insertAdjacentHTML('beforeend', `
+<div id="not-found-overlay" role="alert" style="position:fixed;inset:0;z-index:100;overflow-y:auto;background:radial-gradient(70% 50% at 50% 0%,rgba(212,175,98,.22),transparent 70%),linear-gradient(180deg,#223627 0%,#1B2D21 100%);display:flex;align-items:center;justify-content:center;padding:24px;font-family:Poppins,sans-serif">
+  <div style="width:100%;max-width:22rem;text-align:center;border-radius:11rem 11rem 1.75rem 1.75rem;background:linear-gradient(180deg,#FBFCFA,#F2F6F2);padding:3rem 1.75rem 2rem;box-shadow:0 40px 80px -24px rgba(0,0,0,.55),0 0 0 1px rgba(212,175,98,.55),0 0 0 7px #1B2D21,0 0 0 8px rgba(212,175,98,.45);color:#263C2E">
+    <svg viewBox="0 0 76 44" width="72" fill="none" stroke="#C9A455" stroke-width="2.6" aria-hidden="true" style="display:block;margin:0 auto .5rem"><circle cx="27" cy="26" r="15"/><circle cx="49" cy="26" r="15" transform="translate(6 0)"/><path d="M38 1 L42.5 6.5 L38 12 L33.5 6.5 Z" fill="#D4AF62" stroke="none"/></svg>
+    <h2 style="font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:600;line-height:1.05;margin:0 0 .6rem">Kartu tidak ditemukan</h2>
+    <p style="font-size:13px;line-height:1.6;color:#667369;margin:0 auto 1.4rem;max-width:17rem">Tautan ini tidak valid atau sudah berubah. Minta tautan terbaru dari pengundang.</p>
+    <a href="${getBasePath()}" style="display:flex;align-items:center;justify-content:center;min-height:3rem;border-radius:999px;font-size:14px;font-weight:500;color:#1B2D21;text-decoration:none;background:linear-gradient(120deg,#C9A455,#E6C985,#C9A455);box-shadow:0 10px 24px -10px rgba(169,138,69,.9)">Ke halaman utama</a>
+  </div>
+</div>`);
         }
         function routeBySlug() {
             if (!/^https?:$/.test(location.protocol)) return;
@@ -923,8 +1023,8 @@
         function showToast(message) {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
-            toast.className = "bg-pastel-charcoal text-white px-4 py-2.5 rounded-full text-xs font-medium shadow-xl flex items-center gap-2 border border-pastel-gold/30 transition-all duration-300 opacity-0 -translate-y-2";
-            toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-pastel-gold shrink-0"></span><span>${escapeHTML(message)}</span>`;
+            toast.className = "bg-[#F6F3E8] text-[#1B2D21] px-4 py-2.5 rounded-full text-xs font-medium shadow-xl flex items-center gap-2 border border-[#D4AF62]/60 transition-all duration-300 opacity-0 -translate-y-2";
+            toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#D4AF62] shrink-0"></span><span>${escapeHTML(message)}</span>`;
             container.appendChild(toast);
             requestAnimationFrame(() => toast.classList.remove('opacity-0', '-translate-y-2'));
             setTimeout(() => {

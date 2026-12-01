@@ -299,11 +299,13 @@
 
             <!-- TAB 1 -->
             <section id="tab-announcement" class="tab-panel active">
-                <div class="relative rounded-[2rem] bg-white/90 border border-pastel-gold/35 shadow-card overflow-hidden">
-                    <div class="absolute inset-2 rounded-[1.6rem] border border-pastel-gold/25 pointer-events-none z-10"></div>
+                <div id="announcement-card" class="relative isolate rounded-[2rem] bg-white/70 border border-pastel-gold/35 shadow-card overflow-hidden">
+                    <img id="announcement-photo-background" class="absolute inset-0 z-0 h-full w-full object-cover opacity-40 pointer-events-none hidden" alt="">
+                    <div class="absolute inset-0 z-0 bg-white/55 pointer-events-none"></div>
+                    <div class="absolute inset-2 rounded-[1.6rem] border border-pastel-gold/25 pointer-events-none z-20"></div>
 
                     <!-- Arch header -->
-                    <div class="relative mx-4 mt-4 min-[380px]:mx-5 min-[380px]:mt-5 rounded-t-[11rem] rounded-b-2xl bg-gradient-to-b from-pastel-roseLight via-pastel-cream to-pastel-sageLight border border-pastel-gold/30 px-5 pt-9 pb-6 text-center overflow-hidden">
+                    <div class="relative z-10 mx-4 mt-4 min-[380px]:mx-5 min-[380px]:mt-5 rounded-t-[11rem] rounded-b-2xl bg-gradient-to-b from-pastel-roseLight/85 via-pastel-cream/85 to-pastel-sageLight/85 border border-pastel-gold/30 px-5 pt-9 pb-6 text-center overflow-hidden">
                         <svg class="absolute -top-3 -left-3 w-24 h-24 opacity-70" viewBox="0 0 220 320" aria-hidden="true"><use href="#branch" transform="translate(0,0)"/></svg>
                         <svg class="absolute -top-3 -right-3 w-24 h-24 opacity-70 -scale-x-100" viewBox="0 0 220 320" aria-hidden="true"><use href="#branch"/></svg>
 
@@ -331,7 +333,7 @@
                     <!-- Message -->
                     <div class="px-5 min-[380px]:px-7 pt-5 pb-2 relative z-20">
                         <i data-lucide="quote" class="w-5 h-5 text-pastel-gold/50 mb-1.5"></i>
-                        <p id="announcement-quote-text" class="text-[clamp(13px,3.7vw,14.5px)] leading-relaxed text-pastel-charcoal text-justify">
+                        <p id="announcement-quote-text" class="whitespace-pre-line text-[clamp(13px,3.7vw,14.5px)] leading-relaxed text-pastel-charcoal text-justify">
                             “Dear all, dengan segala kerendahan hati, kami ingin menyampaikan bahwa <span class="font-semibold text-pastel-sage">PERTUNANGAN</span> kami akan diadakan dalam lingkup yang sangat terbatas. Karena situasi ini, kami memohon pengertiannya jika tidak semua dari kalian bisa kami undang. Harap tetap mendoakan kebahagiaan kami, dan kami berharap bisa bertemu di kesempatan lainnya.”
                         </p>
                     </div>
@@ -582,6 +584,7 @@
             fullNames: "Raka Pratama & Nadia Putri",
             eventDate: "Desember 2026 • Lingkup Keluarga Inti",
             exactMessage: "“Dear all, dengan segala kerendahan hati, kami ingin menyampaikan bahwa PERTUNANGAN kami akan diadakan dalam lingkup yang sangat terbatas. Karena situasi ini, kami memohon pengertiannya jika tidak semua dari kalian bisa kami undang. Harap tetap mendoakan kebahagiaan kami, dan kami berharap bisa bertemu di kesempatan lainnya.”",
+            photoPath: "",
             wishes: []
         };
 
@@ -611,8 +614,24 @@
             document.getElementById('card-couple-name').textContent = appState.shortNames;
             document.getElementById('card-signature').textContent = appState.fullNames;
             document.getElementById('card-event-date').textContent = appState.eventDate;
+            document.getElementById('announcement-quote-text').textContent = appState.exactMessage;
             document.getElementById('monogram').textContent = getMonogram(appState.shortNames);
+            applyAnnouncementPhoto();
             refreshShareText();
+        }
+
+        function getAnnouncementPhotoUrl(path = appState.photoPath) {
+            if (!path || !sb) return '';
+            return sb.storage.from('announcement-photos').getPublicUrl(path).data.publicUrl;
+        }
+
+        function applyAnnouncementPhoto() {
+            const image = document.getElementById('announcement-photo-background');
+            if (!image) return;
+            const photoUrl = getAnnouncementPhotoUrl();
+            image.classList.toggle('hidden', !photoUrl);
+            if (photoUrl) image.src = photoUrl;
+            else image.removeAttribute('src');
         }
 
         async function loadAnnouncement() {
@@ -623,6 +642,7 @@
             appState.fullNames = data.full_names;
             appState.eventDate = data.event_date;
             appState.exactMessage = data.message;
+            appState.photoPath = data.photo_path || '';
             applyAnnouncementToUI();
         }
 
@@ -793,9 +813,11 @@
 <body>
 <div id="bg">${getBgMarkup()}</div>
 <div class="relative z-10 min-h-screen flex items-center justify-center p-4 sm:p-8">
-  <div class="w-full max-w-md bg-white/90 rounded-[2rem] border border-[#D4AF62]/35 shadow-2xl overflow-hidden relative">
-    <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#6F8269] via-[#D4AF62] to-[#819787]"></div>
-    <div class="mx-5 mt-6 rounded-t-[11rem] rounded-b-2xl bg-gradient-to-b from-[#ECF2ED] via-[#F5F7F4] to-[#E4ECE6] border border-[#D4AF62]/30 px-5 pt-9 pb-6 text-center">
+  <div class="w-full max-w-md bg-white/70 rounded-[2rem] border border-[#D4AF62]/35 shadow-2xl overflow-hidden relative isolate">
+    ${appState.photoPath ? `<img src="${escapeHTML(getAnnouncementPhotoUrl())}" alt="" class="absolute inset-0 z-0 h-full w-full object-cover">` : ''}
+    <div class="absolute inset-0 z-0 bg-white/55 pointer-events-none"></div>
+    <div class="absolute top-0 left-0 right-0 z-20 h-1.5 bg-gradient-to-r from-[#6F8269] via-[#D4AF62] to-[#819787]"></div>
+    <div class="relative z-10 mx-5 mt-6 rounded-t-[11rem] rounded-b-2xl bg-gradient-to-b from-[#ECF2ED]/85 via-[#F5F7F4]/85 to-[#E4ECE6]/85 border border-[#D4AF62]/30 px-5 pt-9 pb-6 text-center">
       <div class="mx-auto w-[72px] h-[72px] rounded-full bg-white border border-[#D4AF62]/50 flex flex-col items-center justify-center mb-3">
         <svg viewBox="0 0 56 30" width="36" height="20" fill="none" stroke="#D4AF62" stroke-width="2"><circle cx="20" cy="18" r="10"/><circle cx="36" cy="18" r="10"/><path d="M28 1 L30.5 4.5 L28 8 L25.5 4.5 Z" fill="#D4AF62" stroke="none"/></svg>
         <span class="script gold text-lg font-semibold leading-none">${escapeHTML(getMonogram(appState.shortNames))}</span>
@@ -806,10 +828,10 @@
       <div class="flex items-center justify-center gap-3 my-2"><span class="h-px w-10 bg-[#D4AF62]/60"></span><span class="text-[#819787] text-xs">♥</span><span class="h-px w-10 bg-[#D4AF62]/60"></span></div>
       <p class="text-[11px] font-medium tracking-[.18em] uppercase text-[#D4AF62]">${escapeHTML(appState.eventDate)}</p>
     </div>
-    <div class="px-7 pt-5 pb-2">
-      <p class="text-sm leading-relaxed text-justify">“Dear all, dengan segala kerendahan hati, kami ingin menyampaikan bahwa <span class="font-semibold text-[#6F8269]">PERTUNANGAN</span> kami akan diadakan dalam lingkup yang sangat terbatas. Karena situasi ini, kami memohon pengertiannya jika tidak semua dari kalian bisa kami undang. Harap tetap mendoakan kebahagiaan kami, dan kami berharap bisa bertemu di kesempatan lainnya.”</p>
+    <div class="relative z-10 px-7 pt-5 pb-2">
+      <p class="whitespace-pre-line text-sm leading-relaxed text-justify">${escapeHTML(appState.exactMessage)}</p>
     </div>
-    <div class="text-center px-6 pt-4 pb-6">
+    <div class="relative z-10 text-center px-6 pt-4 pb-6">
       <p class="text-xs text-[#667369] mb-1">Dengan penuh rasa hormat & hangat,</p>
       <p class="script italic text-xl font-semibold">${escapeHTML(appState.fullNames)}</p>
       <button onclick="window.close()" class="mt-5 px-5 py-2 rounded-full bg-[#263C2E] text-white text-xs font-medium hover:opacity-90 transition">Tutup Tab Ini</button>

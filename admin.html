@@ -302,11 +302,13 @@
 
             <!-- TAB 1 -->
             <section id="tab-announcement" class="tab-panel active">
-                <div class="relative rounded-[2rem] bg-white/90 border border-pastel-gold/35 shadow-card overflow-hidden">
-                    <div class="absolute inset-2 rounded-[1.6rem] border border-pastel-gold/25 pointer-events-none z-10"></div>
+                <div id="announcement-card" class="relative isolate rounded-[2rem] bg-white/70 border border-pastel-gold/35 shadow-card overflow-hidden">
+                    <img id="announcement-photo-background" class="absolute inset-0 z-0 h-full w-full object-cover opacity-40 pointer-events-none hidden" alt="">
+                    <div class="absolute inset-0 z-0 bg-white/55 pointer-events-none"></div>
+                    <div class="absolute inset-2 rounded-[1.6rem] border border-pastel-gold/25 pointer-events-none z-20"></div>
 
                     <!-- Arch header -->
-                    <div class="relative mx-4 mt-4 min-[380px]:mx-5 min-[380px]:mt-5 rounded-t-[11rem] rounded-b-2xl bg-gradient-to-b from-pastel-roseLight via-pastel-cream to-pastel-sageLight border border-pastel-gold/30 px-5 pt-9 pb-6 text-center overflow-hidden">
+                    <div class="relative z-10 mx-4 mt-4 min-[380px]:mx-5 min-[380px]:mt-5 rounded-t-[11rem] rounded-b-2xl bg-gradient-to-b from-pastel-roseLight/85 via-pastel-cream/85 to-pastel-sageLight/85 border border-pastel-gold/30 px-5 pt-9 pb-6 text-center overflow-hidden">
                         <svg class="absolute -top-3 -left-3 w-24 h-24 opacity-70" viewBox="0 0 220 320" aria-hidden="true"><use href="#branch" transform="translate(0,0)"/></svg>
                         <svg class="absolute -top-3 -right-3 w-24 h-24 opacity-70 -scale-x-100" viewBox="0 0 220 320" aria-hidden="true"><use href="#branch"/></svg>
 
@@ -334,7 +336,7 @@
                     <!-- Message -->
                     <div class="px-5 min-[380px]:px-7 pt-5 pb-2 relative z-20">
                         <i data-lucide="quote" class="w-5 h-5 text-pastel-gold/50 mb-1.5"></i>
-                        <p id="announcement-quote-text" class="text-[clamp(13px,3.7vw,14.5px)] leading-relaxed text-pastel-charcoal text-justify">
+                        <p id="announcement-quote-text" class="whitespace-pre-line text-[clamp(13px,3.7vw,14.5px)] leading-relaxed text-pastel-charcoal text-justify">
                             “Dear all, dengan segala kerendahan hati, kami ingin menyampaikan bahwa <span class="font-semibold text-pastel-sage">PERTUNANGAN</span> kami akan diadakan dalam lingkup yang sangat terbatas. Karena situasi ini, kami memohon pengertiannya jika tidak semua dari kalian bisa kami undang. Harap tetap mendoakan kebahagiaan kami, dan kami berharap bisa bertemu di kesempatan lainnya.”
                         </p>
                     </div>
@@ -494,9 +496,20 @@
                     <label class="block text-xs font-medium text-pastel-charcoal mb-1">Waktu / Keterangan Acara</label>
                     <input type="text" id="input-event-date" required class="w-full px-3.5 py-2.5 rounded-xl bg-pastel-cream border border-pastel-sand text-sm focus:outline-none focus:border-pastel-gold">
                 </div>
+                <div>
+                    <label for="input-message" class="block text-xs font-medium text-pastel-charcoal mb-1">Tulisan Pemberitahuan</label>
+                    <textarea id="input-message" rows="5" maxlength="1500" required class="w-full px-3.5 py-2.5 rounded-xl bg-pastel-cream border border-pastel-sand text-sm focus:outline-none focus:border-pastel-gold"></textarea>
+                </div>
+                <div>
+                    <label for="input-photo" class="block text-xs font-medium text-pastel-charcoal mb-1">Foto Latar Kartu</label>
+                    <input type="file" id="input-photo" accept="image/jpeg,image/png,image/webp" onchange="previewAnnouncementPhoto(event)" class="w-full text-xs text-pastel-muted file:mr-3 file:rounded-lg file:border-0 file:bg-pastel-sageLight file:px-3 file:py-2 file:text-xs file:font-medium file:text-pastel-charcoal">
+                    <p class="mt-1 text-[10px] text-pastel-muted">JPG, PNG, atau WebP, maksimal 5 MB.</p>
+                    <img id="photo-preview" class="mt-2 hidden max-h-36 w-full rounded-xl object-cover" alt="Pratinjau foto latar">
+                    <button type="button" id="remove-photo-btn" onclick="clearAnnouncementPhoto()" class="mt-2 hidden text-xs font-medium text-red-700">Hapus foto latar</button>
+                </div>
                 <div class="pt-2 flex gap-2.5">
                     <button type="button" onclick="closeCustomizeModal()" class="flex-1 py-2.5 rounded-xl bg-pastel-cream text-pastel-charcoal text-xs font-medium hover:bg-pastel-sand transition">Batal</button>
-                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-pastel-sage text-white text-xs font-medium hover:opacity-95 transition shadow-md shadow-pastel-sage/20">Simpan Perubahan</button>
+                    <button type="submit" id="save-customization-btn" class="flex-1 py-2.5 rounded-xl bg-pastel-sage text-white text-xs font-medium hover:opacity-95 transition shadow-md shadow-pastel-sage/20">Simpan Perubahan</button>
                 </div>
             </form>
         </div>
@@ -622,6 +635,7 @@
             fullNames: "Raka Pratama & Nadia Putri",
             eventDate: "Desember 2026 • Lingkup Keluarga Inti",
             exactMessage: "“Dear all, dengan segala kerendahan hati, kami ingin menyampaikan bahwa PERTUNANGAN kami akan diadakan dalam lingkup yang sangat terbatas. Karena situasi ini, kami memohon pengertiannya jika tidak semua dari kalian bisa kami undang. Harap tetap mendoakan kebahagiaan kami, dan kami berharap bisa bertemu di kesempatan lainnya.”",
+            photoPath: "",
             slug: "",
             wishes: []
         };
@@ -652,8 +666,24 @@
             document.getElementById('card-couple-name').textContent = appState.shortNames;
             document.getElementById('card-signature').textContent = appState.fullNames;
             document.getElementById('card-event-date').textContent = appState.eventDate;
+            document.getElementById('announcement-quote-text').textContent = appState.exactMessage;
             document.getElementById('monogram').textContent = getMonogram(appState.shortNames);
+            applyAnnouncementPhoto();
             refreshShareText();
+        }
+
+        function getAnnouncementPhotoUrl(path = appState.photoPath) {
+            if (!path || !sb) return '';
+            return sb.storage.from('announcement-photos').getPublicUrl(path).data.publicUrl;
+        }
+
+        function applyAnnouncementPhoto() {
+            const image = document.getElementById('announcement-photo-background');
+            if (!image) return;
+            const photoUrl = getAnnouncementPhotoUrl();
+            image.classList.toggle('hidden', !photoUrl);
+            if (photoUrl) image.src = photoUrl;
+            else image.removeAttribute('src');
         }
 
         async function loadAnnouncement() {
@@ -664,6 +694,7 @@
             appState.fullNames = data.full_names;
             appState.eventDate = data.event_date;
             appState.exactMessage = data.message;
+            appState.photoPath = data.photo_path || '';
             appState.slug = data.slug || '';
             applyAnnouncementToUI();
             if (typeof routeBySlug === 'function') routeBySlug();
@@ -860,9 +891,11 @@
 <body>
 <div id="bg">${getBgMarkup()}</div>
 <div class="relative z-10 min-h-screen flex items-center justify-center p-4 sm:p-8">
-  <div class="w-full max-w-md bg-white/90 rounded-[2rem] border border-[#D4AF62]/35 shadow-2xl overflow-hidden relative">
-    <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#6F8269] via-[#D4AF62] to-[#819787]"></div>
-    <div class="mx-5 mt-6 rounded-t-[11rem] rounded-b-2xl bg-gradient-to-b from-[#ECF2ED] via-[#F5F7F4] to-[#E4ECE6] border border-[#D4AF62]/30 px-5 pt-9 pb-6 text-center">
+  <div class="w-full max-w-md bg-white/70 rounded-[2rem] border border-[#D4AF62]/35 shadow-2xl overflow-hidden relative isolate">
+    ${appState.photoPath ? `<img src="${escapeHTML(getAnnouncementPhotoUrl())}" alt="" class="absolute inset-0 z-0 h-full w-full object-cover">` : ''}
+    <div class="absolute inset-0 z-0 bg-white/55 pointer-events-none"></div>
+    <div class="absolute top-0 left-0 right-0 z-20 h-1.5 bg-gradient-to-r from-[#6F8269] via-[#D4AF62] to-[#819787]"></div>
+    <div class="relative z-10 mx-5 mt-6 rounded-t-[11rem] rounded-b-2xl bg-gradient-to-b from-[#ECF2ED]/85 via-[#F5F7F4]/85 to-[#E4ECE6]/85 border border-[#D4AF62]/30 px-5 pt-9 pb-6 text-center">
       <div class="mx-auto w-[72px] h-[72px] rounded-full bg-white border border-[#D4AF62]/50 flex flex-col items-center justify-center mb-3">
         <svg viewBox="0 0 56 30" width="36" height="20" fill="none" stroke="#D4AF62" stroke-width="2"><circle cx="20" cy="18" r="10"/><circle cx="36" cy="18" r="10"/><path d="M28 1 L30.5 4.5 L28 8 L25.5 4.5 Z" fill="#D4AF62" stroke="none"/></svg>
         <span class="script gold text-lg font-semibold leading-none">${escapeHTML(getMonogram(appState.shortNames))}</span>
@@ -873,10 +906,10 @@
       <div class="flex items-center justify-center gap-3 my-2"><span class="h-px w-10 bg-[#D4AF62]/60"></span><span class="text-[#819787] text-xs">♥</span><span class="h-px w-10 bg-[#D4AF62]/60"></span></div>
       <p class="text-[11px] font-medium tracking-[.18em] uppercase text-[#D4AF62]">${escapeHTML(appState.eventDate)}</p>
     </div>
-    <div class="px-7 pt-5 pb-2">
-      <p class="text-sm leading-relaxed text-justify">“Dear all, dengan segala kerendahan hati, kami ingin menyampaikan bahwa <span class="font-semibold text-[#6F8269]">PERTUNANGAN</span> kami akan diadakan dalam lingkup yang sangat terbatas. Karena situasi ini, kami memohon pengertiannya jika tidak semua dari kalian bisa kami undang. Harap tetap mendoakan kebahagiaan kami, dan kami berharap bisa bertemu di kesempatan lainnya.”</p>
+    <div class="relative z-10 px-7 pt-5 pb-2">
+      <p class="whitespace-pre-line text-sm leading-relaxed text-justify">${escapeHTML(appState.exactMessage)}</p>
     </div>
-    <div class="text-center px-6 pt-4 pb-6">
+    <div class="relative z-10 text-center px-6 pt-4 pb-6">
       <p class="text-xs text-[#667369] mb-1">Dengan penuh rasa hormat & hangat,</p>
       <p class="script italic text-xl font-semibold">${escapeHTML(appState.fullNames)}</p>
       <button onclick="window.close()" class="mt-5 px-5 py-2 rounded-full bg-[#263C2E] text-white text-xs font-medium hover:opacity-90 transition">Tutup Tab Ini</button>
@@ -896,13 +929,62 @@
             }
         }
 
+        let selectedAnnouncementPhoto = null;
+        let removeAnnouncementPhoto = false;
+        let photoPreviewObjectUrl = '';
+
+        function setPhotoPreview(url) {
+            const preview = document.getElementById('photo-preview');
+            preview.classList.toggle('hidden', !url);
+            if (url) preview.src = url;
+            else preview.removeAttribute('src');
+            document.getElementById('remove-photo-btn').classList.toggle('hidden', !url);
+        }
+
         function openCustomizeModal() {
             document.getElementById('input-short-names').value = appState.shortNames;
             document.getElementById('input-full-names').value = appState.fullNames;
             document.getElementById('input-event-date').value = appState.eventDate;
+            document.getElementById('input-message').value = appState.exactMessage;
+            document.getElementById('input-photo').value = '';
+            selectedAnnouncementPhoto = null;
+            removeAnnouncementPhoto = false;
+            if (photoPreviewObjectUrl) URL.revokeObjectURL(photoPreviewObjectUrl);
+            photoPreviewObjectUrl = '';
+            setPhotoPreview(getAnnouncementPhotoUrl());
             const m = document.getElementById('customize-modal');
             m.classList.remove('hidden'); m.classList.add('flex');
         }
+
+        function previewAnnouncementPhoto(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+                showToast('Pilih foto berformat JPG, PNG, atau WebP.');
+                event.target.value = '';
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                showToast('Ukuran foto maksimal 5 MB.');
+                event.target.value = '';
+                return;
+            }
+            if (photoPreviewObjectUrl) URL.revokeObjectURL(photoPreviewObjectUrl);
+            photoPreviewObjectUrl = URL.createObjectURL(file);
+            selectedAnnouncementPhoto = file;
+            removeAnnouncementPhoto = false;
+            setPhotoPreview(photoPreviewObjectUrl);
+        }
+
+        function clearAnnouncementPhoto() {
+            selectedAnnouncementPhoto = null;
+            removeAnnouncementPhoto = true;
+            document.getElementById('input-photo').value = '';
+            if (photoPreviewObjectUrl) URL.revokeObjectURL(photoPreviewObjectUrl);
+            photoPreviewObjectUrl = '';
+            setPhotoPreview('');
+        }
+
         function closeCustomizeModal() {
             const m = document.getElementById('customize-modal');
             m.classList.add('hidden'); m.classList.remove('flex');
@@ -1057,15 +1139,84 @@
             const s = document.getElementById('input-short-names').value.trim();
             const f = document.getElementById('input-full-names').value.trim();
             const d = document.getElementById('input-event-date').value.trim();
-            if (!s || !f || !d) return;
-            const { data, error } = await sb.from('announcement')
-                .update({ short_names: s, full_names: f, event_date: d }).eq('id', 1).select();
-            if (error || !data || !data.length) { showToast('Gagal menyimpan. Pastikan login sebagai admin.'); return; }
-            appState.shortNames = s; appState.fullNames = f; appState.eventDate = d;
-            appState.slug = data[0].slug || appState.slug;
-            applyAnnouncementToUI();
-            closeCustomizeModal();
-            showToast('Tersimpan. Link tamu: ' + (getShareUrl() || ('/' + appState.slug)));
+            const message = document.getElementById('input-message').value.trim();
+            if (!s || !f || !d || !message) {
+                showToast('Lengkapi semua tulisan sebelum menyimpan.');
+                return;
+            }
+            if (!sb) {
+                showToast('Koneksi database tidak tersedia.');
+                return;
+            }
+
+            const button = document.getElementById('save-customization-btn');
+            const oldPhotoPath = appState.photoPath;
+            let uploadedPhotoPath = '';
+            let savedToDatabase = false;
+            button.disabled = true;
+            button.textContent = 'Menyimpan...';
+
+            try {
+                let photoPath = removeAnnouncementPhoto ? null : oldPhotoPath || null;
+                if (selectedAnnouncementPhoto) {
+                    const extension = selectedAnnouncementPhoto.type.split('/')[1].replace('jpeg', 'jpg');
+                    const path = `announcement/${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
+                    const { data: uploaded, error: uploadError } = await sb.storage
+                        .from('announcement-photos')
+                        .upload(path, selectedAnnouncementPhoto, {
+                            cacheControl: '3600',
+                            contentType: selectedAnnouncementPhoto.type,
+                            upsert: false
+                        });
+                    if (uploadError) throw uploadError;
+                    uploadedPhotoPath = uploaded.path;
+                    photoPath = uploadedPhotoPath;
+                }
+
+                const { data, error } = await sb.from('announcement')
+                    .update({
+                        short_names: s,
+                        full_names: f,
+                        event_date: d,
+                        message,
+                        photo_path: photoPath
+                    })
+                    .eq('id', 1)
+                    .select();
+                if (error) throw error;
+                if (!data || !data.length) throw new Error('Data pengumuman tidak ditemukan atau akses admin ditolak.');
+
+                savedToDatabase = true;
+                appState.shortNames = s;
+                appState.fullNames = f;
+                appState.eventDate = d;
+                appState.exactMessage = message;
+                appState.photoPath = photoPath || '';
+                appState.slug = data[0].slug || appState.slug;
+                applyAnnouncementToUI();
+                closeCustomizeModal();
+
+                let cleanupWarning = '';
+                if (oldPhotoPath && oldPhotoPath !== appState.photoPath) {
+                    const { error: removeError } = await sb.storage.from('announcement-photos').remove([oldPhotoPath]);
+                    if (removeError) cleanupWarning = ` Foto lama gagal dihapus: ${removeError.message}`;
+                }
+                showToast(`Tersimpan. Link tamu: ${getShareUrl() || ('/' + appState.slug)}${cleanupWarning}`);
+            } catch (error) {
+                if (savedToDatabase) {
+                    showToast(`Data tersimpan, tetapi proses lanjutan gagal: ${error.message || 'terjadi kesalahan.'}`);
+                    return;
+                }
+                let cleanupWarning = '';
+                if (uploadedPhotoPath) {
+                    const { error: cleanupError } = await sb.storage.from('announcement-photos').remove([uploadedPhotoPath]);
+                    if (cleanupError) cleanupWarning = ` Gagal membersihkan foto yang belum terpakai: ${cleanupError.message}`;
+                }
+                showToast(`Gagal menyimpan: ${error.message || 'terjadi kesalahan.'}${cleanupWarning}`);
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Simpan Perubahan';
+            }
         }
 
         async function enterAdminIfAllowed() {

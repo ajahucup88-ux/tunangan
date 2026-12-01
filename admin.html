@@ -583,7 +583,7 @@
                             <p class="text-[11px] text-pastel-muted">Pilih penerima dari kontak ponsel</p>
                         </div>
                     </div>
-                    <p class="text-[11px] text-pastel-muted leading-relaxed mb-3">Pilih kontak, lalu buka chat WhatsApp satu per satu. Pesan sudah disiapkan; tekan Kirim di WhatsApp untuk mengirim. Kontak tidak disimpan oleh aplikasi.</p>
+                    <p class="text-[11px] text-pastel-muted leading-relaxed mb-3">Pilih kontak dari ponsel, centang penerima yang diinginkan, lalu tekan Selesai. Chat WhatsApp dibuka satu per satu; tekan Kirim di WhatsApp untuk mengirim. Kontak tidak disimpan oleh aplikasi.</p>
                     <div class="flex gap-2">
                         <button type="button" onclick="pickWhatsAppContacts()" class="flex-1 min-h-11 px-4 rounded-xl bg-pastel-sage text-white text-xs font-medium hover:opacity-95 transition flex items-center justify-center gap-2">
                             <i data-lucide="contact-round" class="w-4 h-4"></i><span>Pilih Kontak HP</span>
@@ -594,6 +594,9 @@
                     </div>
                     <p id="whatsapp-recipient-count" class="text-[11px] text-pastel-muted mt-3" aria-live="polite">Belum ada kontak dipilih.</p>
                     <div id="whatsapp-recipient-list" class="space-y-2 mt-2"></div>
+                    <button type="button" id="confirm-whatsapp-recipients" onclick="confirmWhatsAppRecipients()" class="hidden w-full min-h-11 mt-3 px-4 rounded-xl bg-pastel-charcoal text-white text-xs font-medium hover:opacity-95 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                        Selesai memilih kontak
+                    </button>
                 </section>
 
             </section>
@@ -1037,6 +1040,8 @@
         }
 
         let whatsAppRecipients = [];
+        let whatsAppSelectedPhones = new Set();
+        let whatsAppSelectionConfirmed = false;
 
         function normalizeWhatsAppNumber(value) {
             const digits = String(value).replace(/\D/g, '');
@@ -1050,10 +1055,19 @@
             const count = document.getElementById('whatsapp-recipient-count');
             const list = document.getElementById('whatsapp-recipient-list');
             const clearButton = document.getElementById('clear-whatsapp-recipients');
-            count.textContent = whatsAppRecipients.length
-                ? `${whatsAppRecipients.length} kontak dipilih. Buka chat lalu kirim pesan dari WhatsApp.`
-                : 'Belum ada kontak dipilih.';
+            const confirmButton = document.getElementById('confirm-whatsapp-recipients');
+            const selectedCount = whatsAppSelectedPhones.size;
+            count.textContent = !whatsAppRecipients.length
+                ? 'Belum ada kontak dipilih.'
+                : whatsAppSelectionConfirmed
+                    ? `${whatsAppRecipients.length} kontak siap dikirimi. Buka chat lalu tekan Kirim di WhatsApp.`
+                    : `${selectedCount} dari ${whatsAppRecipients.length} kontak dicentang. Centang penerima, lalu tekan Selesai.`;
             clearButton.classList.toggle('hidden', !whatsAppRecipients.length);
+            confirmButton.classList.toggle('hidden', !whatsAppRecipients.length || whatsAppSelectionConfirmed);
+            confirmButton.disabled = selectedCount === 0;
+            confirmButton.textContent = selectedCount
+                ? `Selesai memilih ${selectedCount} kontak`
+                : 'Centang kontak terlebih dahulu';
             list.replaceChildren();
 
             whatsAppRecipients.forEach(({ name, phone }) => {
@@ -1069,6 +1083,24 @@
                 contactPhone.className = 'text-[11px] text-pastel-muted mt-0.5';
                 contactPhone.textContent = `+${phone}`;
                 details.append(contactName, contactPhone);
+
+                if (!whatsAppSelectionConfirmed) {
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.checked = whatsAppSelectedPhones.has(phone);
+                    checkbox.className = 'h-5 w-5 shrink-0 accent-[#657A69]';
+                    checkbox.setAttribute('aria-label', `Pilih ${name}`);
+                    checkbox.addEventListener('change', () => {
+                        if (checkbox.checked) whatsAppSelectedPhones.add(phone);
+                        else whatsAppSelectedPhones.delete(phone);
+                        renderWhatsAppRecipients();
+                    });
+                    row.classList.add('cursor-pointer');
+                    row.prepend(checkbox);
+                    row.append(details);
+                    list.appendChild(row);
+                    return;
+                }
 
                 const openChat = document.createElement('a');
                 openChat.href = `https://wa.me/${phone}?text=${encodeURIComponent(buildShareText())}`;
@@ -1103,6 +1135,8 @@
                 });
 
                 whatsAppRecipients = [...recipients.values()];
+                whatsAppSelectedPhones = new Set();
+                whatsAppSelectionConfirmed = false;
                 renderWhatsAppRecipients();
                 if (!whatsAppRecipients.length && contacts.length) {
                     showToast('Kontak yang dipilih tidak memiliki nomor WhatsApp yang valid.');
@@ -1114,8 +1148,17 @@
             }
         }
 
+        function confirmWhatsAppRecipients() {
+            if (!whatsAppSelectedPhones.size) return;
+            whatsAppRecipients = whatsAppRecipients.filter(({ phone }) => whatsAppSelectedPhones.has(phone));
+            whatsAppSelectionConfirmed = true;
+            renderWhatsAppRecipients();
+        }
+
         function clearWhatsAppRecipients() {
             whatsAppRecipients = [];
+            whatsAppSelectedPhones = new Set();
+            whatsAppSelectionConfirmed = false;
             renderWhatsAppRecipients();
         }
 

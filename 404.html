@@ -768,6 +768,7 @@
             if (!sb) return;
             sb.channel('wishes-live')
               .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'wishes' }, payload => {
+                  if (payload.new.is_visible === false) return;
                   if (appState.wishes.some(w => w.id === payload.new.id)) return;
                   appState.wishes.unshift(mapWish(payload.new));
                   renderWishes();
@@ -913,7 +914,8 @@
 
             const { data, error } = await sb.from('wishes').insert({
                 name, relation: relation || null, message,
-                avatar_bg: AVATAR_THEMES[Math.floor(Math.random() * AVATAR_THEMES.length)]
+                avatar_bg: AVATAR_THEMES[Math.floor(Math.random() * AVATAR_THEMES.length)],
+                is_visible: true
             }).select().single();
 
             wishSending = false;

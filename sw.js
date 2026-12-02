@@ -1,19 +1,34 @@
 /* Service worker — Pemberitahuan Pertunangan
    Ubah VERSION setiap kali index.html diperbarui agar cache lama dibersihkan. */
-const VERSION = 'v51';
-const SHELL = 'shell-' + VERSION;
-const RUNTIME = 'runtime-' + VERSION;
+const VERSION = 'v52';
+const SHELL = 'tunangan-shell-' + VERSION;
+const RUNTIME = 'tunangan-runtime-' + VERSION;
 const SHELL_FILES = ['./', './admin.html', './404.html', './engagement-share.jpg', './manifest.webmanifest', './admin-manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 const CDN_HOSTS = ['cdn.tailwindcss.com', 'unpkg.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+const LEGACY_CACHE_PREFIXES = ['shell-', 'runtime-'];
 
 self.addEventListener('install', (e) => {
-    e.waitUntil(caches.open(SHELL).then((c) => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
+    e.waitUntil((async () => {
+        const cache = await caches.open(SHELL);
+        await Promise.all(SHELL_FILES.map(async (file) => {
+            const url = new URL(file, self.registration.scope);
+            const response = await fetch(url, { cache: 'reload' });
+            if (!response.ok) throw new Error(`Gagal mengambil ${url.pathname}: HTTP ${response.status}`);
+            await cache.put(url, response);
+        }));
+        await self.skipWaiting();
+    })());
 });
 
 self.addEventListener('activate', (e) => {
     e.waitUntil(
         caches.keys()
-            .then((keys) => Promise.all(keys.filter((k) => k !== SHELL && k !== RUNTIME).map((k) => caches.delete(k))))
+            .then((keys) => Promise.all(keys.filter((key) => {
+                const isAppCache = LEGACY_CACHE_PREFIXES.some((prefix) => key.startsWith(prefix))
+                    || key.startsWith('tunangan-shell-')
+                    || key.startsWith('tunangan-runtime-');
+                return isAppCache && key !== SHELL && key !== RUNTIME;
+            }).map((key) => caches.delete(key))))
             .then(() => self.clients.claim())
     );
 });
@@ -37,48 +52,82 @@ self.addEventListener('fetch', (e) => {
         const isAdminPage = isAdminRoute || normalizedPath === 'admin.html';
         const isRootPage = normalizedPath === '' || normalizedPath === 'index.html';
         const adminUrl = new URL(scopePath + 'admin.html' + url.search, url.origin);
-        const cacheKey = isAdminPage ? new URL(scopePath + 'admin.html', url.origin) : req;
+        const rootCacheKey = new URL(scopePath, url.origin);
+        const adminCacheKey = new URL(scopePath + 'admin.html', url.origin);
 
         e.respondWith(
-            fetch(isAdminRoute ? adminUrl : req)
+            fetch(isAdminRoute ? adminUrl : req, { cache: 'no-store' })
                 .then((res) => {
                     if (res.ok) {
                         if (isRootPage || isAdminPage) {
                             const copy = res.clone();
-                            caches.open(SHELL).then((c) => c.put(isAdminPage ? cacheKey : './', copy));
+                            const cacheKey = isAdminPage ? adminCacheKey : rootCacheKey;
+                            return caches.open(SHELL).then(async (cache) => {
+                                try {
+                                    await cache.put(cacheKey, copy);
+                                } catch (error) {
+                                    console.error('Gagal memperbarui cache halaman:', error);
+                                }
+                                return res;
+                            });
                         }
                         return res;
                     }
-                    return caches.match(cacheKey)
-                        .then((cached) => cached || (isAdminPage ? res : caches.match('./')))
-                        .then((cached) => cached || res);
+                    return caches.open(SHELL).then(async (cache) => {
+                        const cached = isAdminPage
+                            ? await cache.match(adminCacheKey)
+                            : await cache.match(rootCacheKey);
+                        if (cached) return cached;
+                        if (isAdminPage) return res;
+                        return await cache.match(rootCacheKey) || res;
+                    });
                 })
-                .catch(() => caches.match(cacheKey).then((cached) => {
-                    if (cached || isAdminPage) {
-                        return cached || new Response('Halaman admin tidak tersedia saat offline.', {
+                .catch((error) => {
+                    console.error('Halaman tidak tersedia dari jaringan:', error);
+                    return caches.open(SHELL).then(async (cache) => {
+                        const cached = isAdminPage
+                            ? await cache.match(adminCacheKey)
+                            : await cache.match(rootCacheKey);
+                        if (cached || isAdminPage) {
+                            return cached || new Response('Halaman admin tidak tersedia saat offline.', {
+                                status: 503,
+                                headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+                            });
+                        }
+                        return await cache.match(rootCacheKey) || new Response('Halaman tidak tersedia saat offline.', {
                             status: 503,
                             headers: { 'Content-Type': 'text/plain; charset=utf-8' }
                         });
-                    }
-                    return caches.match('./');
-                }))
+                    });
+                })
         );
         return;
     }
 
-    // Aset sendiri + CDN: pakai cache, perbarui di belakang layar
+    // Aset sendiri + CDN: gunakan cache versi aktif, lalu ambil jaringan jika belum tersedia.
     if (url.origin === self.location.origin || CDN_HOSTS.includes(url.hostname)) {
         e.respondWith(
-            caches.match(req).then((cached) => {
-                const network = fetch(req)
+            Promise.all([caches.open(SHELL), caches.open(RUNTIME)]).then(async ([shellCache, runtimeCache]) => {
+                const cached = await shellCache.match(req) || await runtimeCache.match(req);
+                if (cached) return cached;
+                const network = fetch(req, { cache: 'no-store' })
                     .then((res) => {
                         if (res && (res.status === 200 || res.type === 'opaque')) {
                             const copy = res.clone();
-                            caches.open(RUNTIME).then((c) => c.put(req, copy));
+                            return runtimeCache.put(req, copy).then(() => res, (error) => {
+                                console.error('Gagal memperbarui cache aset:', error);
+                                return res;
+                            });
                         }
                         return res;
                     })
-                    .catch(() => cached);
+                    .catch((error) => {
+                        console.error('Aset tidak tersedia dari jaringan:', error);
+                        return new Response('Aset tidak tersedia saat offline.', {
+                            status: 503,
+                            headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+                        });
+                    });
                 return cached || network;
             })
         );

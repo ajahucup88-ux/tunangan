@@ -1789,9 +1789,16 @@
             add('icon', base + 'icons/icon-192.png', '192x192');
 
             if ('serviceWorker' in navigator) {
-                window.addEventListener('load', () => {
-                    navigator.serviceWorker.register(base + 'sw.js', { scope: base }).catch(() => {});
-                });
+               let hadServiceWorkerController = Boolean(navigator.serviceWorker.controller);
+               navigator.serviceWorker.addEventListener('controllerchange', () => {
+                   if (hadServiceWorkerController) window.location.reload();
+                   hadServiceWorkerController = true;
+               });
+               window.addEventListener('load', () => {
+                   navigator.serviceWorker.register(base + 'sw.js', { scope: base, updateViaCache: 'none' })
+                       .then((registration) => registration.update())
+                       .catch((error) => console.error('Gagal memperbarui service worker:', error));
+               });
             }
         })();
     </script>

@@ -1,9 +1,9 @@
 /* Service worker — Pemberitahuan Pertunangan
    Ubah VERSION setiap kali index.html diperbarui agar cache lama dibersihkan. */
-const VERSION = 'v54';
+const VERSION = 'v55';
 const SHELL = 'tunangan-shell-' + VERSION;
 const RUNTIME = 'tunangan-runtime-' + VERSION;
-const SHELL_FILES = ['./', './assets/app.css', './assets/vendor/lucide.min.js', './assets/vendor/supabase.js', './assets/fonts/cormorant-garamond-latin-600-normal.woff2', './assets/fonts/cormorant-garamond-latin-500-italic.woff2', './assets/fonts/poppins-latin-400-normal.woff2', './assets/fonts/poppins-latin-500-normal.woff2', './assets/fonts/poppins-latin-600-normal.woff2', './admin.html', './404.html', './engagement-share.jpg', './manifest.webmanifest', './admin-manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
+const SHELL_FILES = ['./', './assets/app.css', './assets/vendor/lucide.min.js', './assets/vendor/supabase.js', './assets/fonts/cormorant-garamond-latin-600-normal.woff2', './assets/fonts/cormorant-garamond-latin-500-italic.woff2', './assets/fonts/great-vibes-latin-400-normal.woff2', './assets/fonts/poppins-latin-400-normal.woff2', './assets/fonts/poppins-latin-500-normal.woff2', './assets/fonts/poppins-latin-600-normal.woff2', './admin.html', './404.html', './engagement-share.jpg', './manifest.webmanifest', './admin-manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 const CDN_HOSTS = ['cdn.tailwindcss.com', 'unpkg.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 const LEGACY_CACHE_PREFIXES = ['shell-', 'runtime-'];
 

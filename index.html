@@ -63,6 +63,15 @@
             -webkit-tap-highlight-color: transparent;
             overflow: hidden;
         }
+        body.app-loading #app-shell { visibility: hidden; }
+        #app-loading-gate {
+            position: fixed; inset: 0; z-index: 2000;
+            display: flex; align-items: center; justify-content: center;
+            background: radial-gradient(60% 50% at 50% 15%, rgba(212,175,98,.16), transparent 70%), #263C2E;
+            transition: opacity .25s ease;
+        }
+        #app-loading-gate.is-hidden { opacity: 0; pointer-events: none; }
+        #app-loading-gate .gate-rings { width: 5.25rem; height: 5.25rem; opacity: .95; }
 
         /* ===== BACKGROUND LAYER ===== */
         #bg-layer {
@@ -394,7 +403,14 @@
         body.clean-card-mode #exit-clean-mode { background: #F6F3E8; color: #1B2D21; }
     </style>
 </head>
-<body class="font-sans antialiased flex items-stretch justify-center">
+<body class="app-loading font-sans antialiased flex items-stretch justify-center">
+    <div id="app-loading-gate" aria-label="Memuat undangan">
+        <svg class="gate-rings" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <circle cx="38" cy="50" r="23" stroke="#D4AF62" stroke-width="2.5"/>
+            <circle cx="58" cy="50" r="23" stroke="#E6C985" stroke-width="2.5"/>
+            <path d="M48 7l5 8-5 8-5-8z" fill="#D4AF62"/>
+        </svg>
+    </div>
 
     <!-- Background (diisi lewat JS) -->
     <div id="bg-layer" aria-hidden="true"><div class="bg-dots"></div></div>
@@ -776,18 +792,34 @@
             else image.removeAttribute('src');
         }
 
+        function revealGuestApp() {
+            document.body.classList.remove('app-loading');
+            const gate = document.getElementById('app-loading-gate');
+            if (!gate) return;
+            gate.classList.add('is-hidden');
+            window.setTimeout(() => gate.remove(), 300);
+        }
+
         async function loadAnnouncement() {
-            if (!sb) return;
-            const { data, error } = await sb.from('announcement').select('*').eq('id', 1).maybeSingle();
-            if (error || !data) return;
-            appState.shortNames = data.short_names;
-            appState.fullNames = data.full_names;
-            appState.eventDate = data.event_date;
-            appState.exactMessage = data.message;
-            appState.photoPath = data.photo_path || '';
-            appState.slug = data.slug || '';
-            applyAnnouncementToUI();
-            if (typeof routeBySlug === 'function') routeBySlug();
+            if (!sb) {
+                revealGuestApp();
+                return;
+            }
+            try {
+                const { data, error } = await sb.from('announcement').select('*').eq('id', 1).maybeSingle();
+                if (!error && data) {
+                    appState.shortNames = data.short_names;
+                    appState.fullNames = data.full_names;
+                    appState.eventDate = data.event_date;
+                    appState.exactMessage = data.message;
+                    appState.photoPath = data.photo_path || '';
+                    appState.slug = data.slug || '';
+                    applyAnnouncementToUI();
+                    if (typeof routeBySlug === 'function') routeBySlug();
+                }
+            } finally {
+                revealGuestApp();
+            }
         }
 
         async function loadWishes() {
@@ -1054,6 +1086,7 @@
             refreshShareText();
             void prepareWhatsAppSharePhoto();
             lucide.createIcons();
+            window.setTimeout(revealGuestApp, 4000);
             loadAnnouncement();
             loadWishes();
             subscribeWishes();

@@ -1,6 +1,6 @@
 /* Service worker — Pemberitahuan Pertunangan
    Ubah VERSION setiap kali index.html diperbarui agar cache lama dibersihkan. */
-const VERSION = 'v52';
+const VERSION = 'v53';
 const SHELL = 'tunangan-shell-' + VERSION;
 const RUNTIME = 'tunangan-runtime-' + VERSION;
 const SHELL_FILES = ['./', './admin.html', './404.html', './engagement-share.jpg', './manifest.webmanifest', './admin-manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
@@ -54,6 +54,25 @@ self.addEventListener('fetch', (e) => {
         const adminUrl = new URL(scopePath + 'admin.html' + url.search, url.origin);
         const rootCacheKey = new URL(scopePath, url.origin);
         const adminCacheKey = new URL(scopePath + 'admin.html', url.origin);
+
+        // Tautan nama-pasangan adalah route virtual. Jangan menunggu respons 404
+        // GitHub Pages dulu; jawab langsung dari shell undangan yang sudah tersimpan.
+        const isUnknownShareRoute = !isAdminPage && !isRootPage && normalizedPath !== '404.html';
+        if (isUnknownShareRoute) {
+            e.respondWith((async () => {
+                const cache = await caches.open(SHELL);
+                const cached = await cache.match(rootCacheKey);
+                if (cached) {
+                    e.waitUntil(fetch(req, { cache: 'no-store' }).catch(() => null));
+                    return cached;
+                }
+                return fetch(req, { cache: 'no-store' }).catch(() => new Response('Halaman tidak tersedia saat offline.', {
+                    status: 503,
+                    headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+                }));
+            })());
+            return;
+        }
 
         e.respondWith(
             fetch(isAdminRoute ? adminUrl : req, { cache: 'no-store' })

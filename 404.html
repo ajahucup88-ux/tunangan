@@ -15,45 +15,13 @@
     <meta property="og:description" content="Dengan segala kerendahan hati, kami menyampaikan kabar pertunangan kami. Mohon doa restunya.">
     <meta property="og:locale" content="id_ID">
     <meta name="robots" content="noindex, nofollow">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Playfair+Display:ital,wght@0,500;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        serif: ['"Playfair Display"', 'serif'],
-                        script: ['"Cormorant Garamond"', 'serif'],
-                        sans: ['"Poppins"', 'sans-serif'],
-                    },
-                    colors: {
-                        pastel: {
-                            cream: '#F5F7F4',
-                            sand: '#DCE6DD',
-                            sage: '#657A69',
-                            sageLight: '#E4ECE6',
-                            rose: '#819787',
-                            roseLight: '#ECF2ED',
-                            gold: '#D4AF62',
-                            goldLight: '#F3ECCF',
-                            charcoal: '#263C2E',
-                            muted: '#667369'
-                        }
-                    },
-                    boxShadow: {
-                        soft: '0 30px 60px -20px rgba(38, 60, 46, 0.28)',
-                        card: '0 14px 34px -8px rgba(212, 175, 98, 0.18)',
-                        nav: '0 -10px 25px -5px rgba(0,0,0,0.05)'
-                    }
-                }
-            }
-        }
-    </script>
+    <link rel="preload" href="/assets/fonts/cormorant-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/cormorant-garamond-latin-500-italic.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/poppins-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/app.css">
+    <script src="/assets/vendor/lucide.min.js"></script>
+    <script src="/assets/vendor/supabase.js"></script>
 
     <style>
         html, body { height: 100%; }
@@ -63,6 +31,15 @@
             -webkit-tap-highlight-color: transparent;
             overflow: hidden;
         }
+        body.app-loading #app-shell { visibility: hidden; }
+        #app-loading-gate {
+            position: fixed; inset: 0; z-index: 2000;
+            display: flex; align-items: center; justify-content: center;
+            background: radial-gradient(60% 50% at 50% 15%, rgba(212,175,98,.16), transparent 70%), #263C2E;
+            transition: opacity .25s ease;
+        }
+        #app-loading-gate.is-hidden { opacity: 0; pointer-events: none; }
+        #app-loading-gate .gate-rings { width: 5.25rem; height: 5.25rem; opacity: .95; }
 
         /* ===== BACKGROUND LAYER ===== */
         #bg-layer {
@@ -394,7 +371,14 @@
         body.clean-card-mode #exit-clean-mode { background: #F6F3E8; color: #1B2D21; }
     </style>
 </head>
-<body class="font-sans antialiased flex items-stretch justify-center">
+<body class="app-loading font-sans antialiased flex items-stretch justify-center">
+    <div id="app-loading-gate" aria-label="Memuat undangan">
+        <svg class="gate-rings" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <circle cx="38" cy="50" r="23" stroke="#D4AF62" stroke-width="2.5"/>
+            <circle cx="58" cy="50" r="23" stroke="#E6C985" stroke-width="2.5"/>
+            <path d="M48 7l5 8-5 8-5-8z" fill="#D4AF62"/>
+        </svg>
+    </div>
 
     <!-- Background (diisi lewat JS) -->
     <div id="bg-layer" aria-hidden="true"><div class="bg-dots"></div></div>
@@ -776,18 +760,56 @@
             else image.removeAttribute('src');
         }
 
+        let guestRevealed = false;
+        async function revealGuestApp() {
+            if (guestRevealed) return;
+            guestRevealed = true;
+            // Tunggu font & foto latar siap (maks 1,5 dtk) supaya kartu langsung tampil final.
+            const photo = document.getElementById('announcement-photo-background');
+            const waits = [];
+            if (document.fonts && document.fonts.load) {
+                waits.push(Promise.all([
+                    document.fonts.load('600 1em "Cormorant Garamond"'),
+                    document.fonts.load('italic 500 1em "Cormorant Garamond"'),
+                    document.fonts.load('500 1em "Poppins"'),
+                    document.fonts.load('400 1em "Poppins"')
+                ]).catch(() => {}));
+            }
+            if (photo && photo.getAttribute('src') && !photo.complete) {
+                waits.push(new Promise((resolve) => {
+                    photo.addEventListener('load', resolve, { once: true });
+                    photo.addEventListener('error', resolve, { once: true });
+                }));
+            }
+            if (waits.length) await Promise.race([Promise.all(waits), new Promise((r) => setTimeout(r, 1500))]);
+            document.body.classList.remove('app-loading');
+            const gate = document.getElementById('app-loading-gate');
+            if (!gate) return;
+            gate.classList.add('is-hidden');
+            window.setTimeout(() => gate.remove(), 300);
+        }
+
         async function loadAnnouncement() {
-            if (!sb) return;
-            const { data, error } = await sb.from('announcement').select('*').eq('id', 1).maybeSingle();
-            if (error || !data) return;
-            appState.shortNames = data.short_names;
-            appState.fullNames = data.full_names;
-            appState.eventDate = data.event_date;
-            appState.exactMessage = data.message;
-            appState.photoPath = data.photo_path || '';
-            appState.slug = data.slug || '';
-            applyAnnouncementToUI();
-            if (typeof routeBySlug === 'function') routeBySlug();
+            if (!sb) {
+                revealGuestApp();
+                return;
+            }
+            try {
+                const { data, error } = await sb.from('announcement').select('*').eq('id', 1).maybeSingle();
+                if (!error && data) {
+                    appState.shortNames = data.short_names;
+                    appState.fullNames = data.full_names;
+                    appState.eventDate = data.event_date;
+                    appState.exactMessage = data.message;
+                    appState.photoPath = data.photo_path || '';
+                    appState.slug = data.slug || '';
+                    try { localStorage.setItem('announcement-cache', JSON.stringify(data)); } catch (e) {}
+                    applyAnnouncementToUI();
+                    if (typeof routeBySlug === 'function') routeBySlug();
+                }
+            } finally {
+                revealGuestApp();
+            }
         }
 
         async function loadWishes() {
@@ -1052,8 +1074,21 @@
             appStarted = true;
             renderWishes();
             refreshShareText();
+            try {
+                const cached = JSON.parse(localStorage.getItem('announcement-cache') || 'null');
+                if (cached && cached.full_names) {
+                    appState.shortNames = cached.short_names;
+                    appState.fullNames = cached.full_names;
+                    appState.eventDate = cached.event_date;
+                    appState.exactMessage = cached.message;
+                    appState.photoPath = cached.photo_path || '';
+                    appState.slug = cached.slug || '';
+                    applyAnnouncementToUI();
+                }
+            } catch (e) {}
             void prepareWhatsAppSharePhoto();
             lucide.createIcons();
+            window.setTimeout(revealGuestApp, 4000);
             loadAnnouncement();
             loadWishes();
             subscribeWishes();
